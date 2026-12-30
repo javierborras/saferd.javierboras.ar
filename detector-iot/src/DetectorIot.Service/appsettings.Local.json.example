@@ -1,0 +1,23 @@
+{
+  "Smtp": {
+    "Enabled": true,
+    "Host": "smtp.gmail.com",
+    "Port": 587,
+    "EnableSsl": true,
+    "TimeoutMs": 30000,
+    "Username": "",
+    "Password": "",
+    "FromAddress": "",
+    "ToAddress": "",
+    "MaxRetries": 3,
+    "RetryDelaySeconds": 15
+  },
+  "CloudHeartbeat": {
+    "Enabled": false,
+    "BaseUrl": "",
+    "SharedSecret": "",
+    "NormalIntervalSeconds": 60,
+    "OutageIntervalSeconds": 25,
+    "TimeoutSeconds": 10
+  }
+}

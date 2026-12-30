@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Detector IoT</string>
+    <string name="channel_ongoing_name">Monitoreo 24/7</string>
+    <string name="channel_ongoing_desc">Notificación silenciosa permanente del estado de energía en casa.</string>
+    <string name="channel_alarm_name">Alertas de Corte de Luz</string>
+    <string name="channel_alarm_desc">Alarma sonora de alta prioridad ante cortes de energía o pérdida de señal con casa.</string>
+    <string name="channel_recovery_name">Recuperación de Luz</string>
+    <string name="channel_recovery_desc">Aviso cuando regresa el suministro eléctrico o se restaura el latido de casa.</string>
+</resources>

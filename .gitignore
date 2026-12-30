@@ -1,0 +1,38 @@
+# Build
+**/bin/
+**/obj/
+**/artifacts/
+**/publish/
+**/.vs/
+*.user
+*.suo
+
+# Runtime data
+**/*.db
+**/*.db-shm
+**/*.db-wal
+/port-watch/data/
+/detector-iot/data/
+/detector-iot/src/DetectorIot.Service/data/
+/port-watch/src/PortWatch.Service/data/
+
+# Secrets and local config
+**/appsettings.Local.json
+**/appsettings.*.Local.json
+**/*.PublishSettings
+**/.env
+!**/.env.example
+**/*.pfx
+**/*.pem
+
+# Android
+**/.gradle/
+**/.kotlin/
+**/local.properties
+**/keystore/
+**/*.jks
+
+# Python leftovers
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/

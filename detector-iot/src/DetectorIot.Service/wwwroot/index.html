@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detector IoT — Monitor de Energía LAN</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --slate: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    h1 { font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .dot {
+      width: 12px; height: 12px; border-radius: 50%; display: inline-block;
+      box-shadow: 0 0 12px currentColor;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    button {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid #334155;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover:not(:disabled) { background: #334155; border-color: #475569; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    button.primary:hover:not(:disabled) { background: #2563eb; }
+    button.small { padding: 4px 10px; font-size: 0.78rem; }
+    .banner {
+      padding: 16px 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .banner.Online { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.4); }
+    .banner.Suspect, .banner.Recovering { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.4); }
+    .banner.Outage { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.6); }
+    .banner.NetworkDown { background: rgba(100, 116, 139, 0.18); border-color: rgba(100, 116, 139, 0.5); }
+    .banner-title { font-size: 1.15rem; font-weight: 700; }
+    .banner-sub { font-size: 0.875rem; color: var(--muted); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .card-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .card-value { font-size: 1.45rem; font-weight: 700; margin-top: 6px; }
+    .card-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .section h2 { font-size: 1.05rem; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 500; font-size: 0.78rem; text-transform: uppercase; }
+    tr:last-child td { border-bottom: none; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge.up { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+    .badge.down { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+    .badge.info { background: rgba(59, 130, 246, 0.16); color: #60a5fa; }
+    .badge.warn { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .badge.crit { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+    .score-bar {
+      width: 72px; height: 7px; background: #1f2937; border-radius: 4px;
+      overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px;
+    }
+    .score-fill { height: 100%; background: var(--green); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82rem; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px;
+      background: #1e293b; border: 1px solid #334155; color: var(--text);
+      padding: 12px 16px; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      display: none; z-index: 100; max-width: 380px; font-size: 0.875rem;
+    }
+    .empty { color: var(--muted); font-size: 0.875rem; padding: 12px 0; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1><span id="statusDot" class="dot" style="color:var(--slate)"></span> Detector IoT — Monitor de Energía</h1>
+      <div class="actions">
+        <button id="btnScan" class="primary" onclick="triggerScan()">Forzar Escaneo LAN</button>
+        <button id="btnCheck" onclick="triggerCheck()">Forzar Chequeo Cascada</button>
+        <button id="btnDaily" onclick="sendDaily()">Enviar Reporte Diario</button>
+        <button id="btnTest" onclick="sendTest()">Probar Alertas</button>
+        <button id="btnTestPush" onclick="sendTestPush()">🔔 Probar Push</button>
+        <button onclick="copyMobileLink()">📱 Link App Celular</button>
+      </div>
+    </header>
+
+    <div id="healthBanner" class="banner Online">
+      <div>
+        <div id="healthLabel" class="banner-title">Cargando estado...</div>
+        <div id="healthSummary" class="banner-sub">Conectando con el servicio local...</div>
+      </div>
+      <div id="activityBadge" class="badge info">En reposo</div>
+      <button id="btnAckDesktop" class="small hidden" style="background:#f59e0b;border-color:#f59e0b;color:#111827;font-weight:700" onclick="ackOutageDesktop()">🔕 Silenciar alertas (Entendido)</button>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-label">Cola de Canarios</div>
+        <div id="kpiQueue" class="card-value">-</div>
+        <div id="kpiThreshold" class="card-sub">Tope de confianza K = -</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Gateway Local</div>
+        <div id="kpiGateway" class="card-value">-</div>
+        <div id="kpiGatewayState" class="card-sub">Guardia de red local</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Último Escaneo (c/2h)</div>
+        <div id="kpiLastScan" class="card-value" style="font-size:1.1rem">-</div>
+        <div id="kpiNextScan" class="card-sub">Próximo: -</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Último Chequeo (c/10m)</div>
+        <div id="kpiLastCheck" class="card-value" style="font-size:1.1rem">-</div>
+        <div id="kpiNextCheck" class="card-sub">Próximo: -</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <h2>Watcher de Puertos</h2>
+        <span id="portWatchSummary" class="banner-sub">Consultando Port Watch...</span>
+      </div>
+      <div id="portListenersContainer"></div>
+      <div id="portConnectionsContainer" style="margin-top:14px"></div>
+      <div id="portBansContainer" style="margin-top:14px"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <h2>Cola Priorizada de Canarios (Orden de Ping en Cascada)</h2>
+        <span class="banner-sub">Se consulta #1 ──► #2 ──► ... hasta K</span>
+      </div>
+      <div id="queueContainer"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <h2>Dispositivos Excluidos (Batería / UPS / Manual)</h2>
+        <span class="banner-sub">No participan en la detección de corte</span>
+      </div>
+      <div id="excludedContainer"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <h2>Eventos Recientes</h2>
+        <span id="lastReportInfo" class="banner-sub">Último reporte diario: -</span>
+      </div>
+      <div id="eventsContainer"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.style.display = 'none', 4500);
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return 'Pendiente';
+      const d = new Date(iso);
+      return d.toLocaleString('es-AR', { hour12: false });
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+    }
+
+    function dotColor(state) {
+      if (state === 'Online') return 'var(--green)';
+      if (state === 'Outage') return 'var(--red)';
+      if (state === 'Suspect' || state === 'Recovering') return 'var(--amber)';
+      return 'var(--slate)';
+    }
+
+    async function loadStatus() {
+      try {
+        const res = await fetch('/api/status');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const s = await res.json();
+        render(s);
+      } catch (e) {
+        document.getElementById('healthLabel').textContent = 'Servicio sin respuesta';
+        document.getElementById('healthSummary').textContent = e.message;
+        document.getElementById('statusDot').style.color = 'var(--slate)';
+      }
+      loadPorts();
+    }
+
+    async function loadPorts() {
+      try {
+        const res = await fetch('/api/ports');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        renderPorts(await res.json());
+      } catch (e) {
+        document.getElementById('portWatchSummary').textContent = 'Port Watch sin respuesta: ' + e.message;
+        document.getElementById('portListenersContainer').innerHTML = '<div class="empty">No se pudo leer el watcher de puertos.</div>';
+        document.getElementById('portConnectionsContainer').innerHTML = '';
+        document.getElementById('portBansContainer').innerHTML = '';
+      }
+    }
+
+    function renderPorts(s) {
+      const summary = document.getElementById('portWatchSummary');
+      if (!s.available) {
+        summary.textContent = s.error || 'Port Watch no está instalado o no responde.';
+        document.getElementById('portListenersContainer').innerHTML = '<div class="empty">Instalá Port Watch para ver listeners y conexiones.</div>';
+        document.getElementById('portConnectionsContainer').innerHTML = '';
+        document.getElementById('portBansContainer').innerHTML = '';
+        return;
+      }
+
+      const bans = s.activeBans || [];
+      summary.textContent = `${s.listenerCount} listeners · ${s.connectionCount} conexiones vigiladas · ${bans.length} IPs baneadas · último scan ${fmtTime(s.lastScanUtc)}`;
+
+      const listeners = s.listeners || [];
+      if (listeners.length === 0) {
+        document.getElementById('portListenersContainer').innerHTML = '<div class="empty">Sin listeners todavía. El primer scan arma el baseline.</div>';
+      } else {
+        const rows = listeners.slice(0, 40).map(l => `<tr>
+          <td>${esc(l.protocol)}</td>
+          <td class="mono">${esc(l.localAddress)}:${l.localPort}</td>
+          <td>${esc(l.processName || '—')}</td>
+          <td class="mono">${l.processId ?? '—'}</td>
+        </tr>`).join('');
+        document.getElementById('portListenersContainer').innerHTML = `<table>
+          <thead><tr><th>Proto</th><th>Listener</th><th>Proceso</th><th>PID</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+      }
+
+      const connections = s.watchedConnections || [];
+      if (connections.length === 0) {
+        document.getElementById('portConnectionsContainer').innerHTML = '<div class="empty">No hay conexiones establecidas en puertos sensibles.</div>';
+      } else {
+        const rows = connections.map(c => `<tr>
+          <td class="mono">:${c.localPort}</td>
+          <td class="mono">${esc(c.remoteAddress)}:${c.remotePort}</td>
+          <td>${esc(c.processName || '—')}</td>
+          <td><span class="badge info">${esc(c.state)}</span></td>
+        </tr>`).join('');
+        document.getElementById('portConnectionsContainer').innerHTML = `<table>
+          <thead><tr><th>Puerto</th><th>Remoto</th><th>Proceso</th><th>Estado</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+      }
+
+      if (bans.length === 0) {
+        document.getElementById('portBansContainer').innerHTML = '<div class="empty">No hay IPs baneadas ahora.</div>';
+      } else {
+        const rows = bans.map(b => `<tr>
+          <td class="mono">${esc(b.ipAddress)}</td>
+          <td>${esc(b.reason)}</td>
+          <td class="mono">${b.failureCount}</td>
+          <td class="mono">${fmtTime(b.expiresAtUtc)}</td>
+        </tr>`).join('');
+        document.getElementById('portBansContainer').innerHTML = `<table>
+          <thead><tr><th>IP baneada</th><th>Motivo</th><th>Fallos</th><th>Vence</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+      }
+    }
+
+    function render(s) {
+      document.getElementById('statusDot').style.color = dotColor(s.state);
+      const banner = document.getElementById('healthBanner');
+      banner.className = 'banner ' + s.state;
+      document.getElementById('healthLabel').textContent = s.healthLabel;
+      const cloudTxt = s.cloudHeartbeatOk === true ? 'Cloud OK' : s.cloudHeartbeatOk === false ? 'Cloud SIN CONEXIÓN' : 'Cloud inactivo';
+      document.getElementById('healthSummary').textContent = `${s.lastCheckSummary || 'Monitoreo activo'} | Plan de energía: ${s.activePowerScheme || 'N/D'} | ${cloudTxt}`;
+
+      const btnAckDesktop = document.getElementById('btnAckDesktop');
+      if ((s.state === 'Outage' || s.state === 'Recovering') && !s.isOutageAcknowledged) {
+        btnAckDesktop.style.display = 'inline-block';
+      } else {
+        btnAckDesktop.style.display = 'none';
+      }
+
+      const act = document.getElementById('activityBadge');
+      if (s.isScanning) { act.textContent = 'Escaneando LAN...'; act.className = 'badge warn'; }
+      else if (s.isChecking) { act.textContent = 'Ejecutando cascada...'; act.className = 'badge warn'; }
+      else { act.textContent = 'Estado: ' + s.state; act.className = 'badge ' + (s.state === 'Online' ? 'up' : s.state === 'Outage' ? 'crit' : 'warn'); }
+
+      document.getElementById('btnScan').disabled = s.isScanning;
+      document.getElementById('btnCheck').disabled = s.isChecking;
+
+      document.getElementById('kpiQueue').textContent = `${s.activeCanaries} activos`;
+      document.getElementById('kpiThreshold').textContent = `Tope K = ${s.effectiveThresholdK} | Excluidos: ${s.excludedDevices}`;
+      document.getElementById('kpiGateway').textContent = s.gatewayIp || 'Auto';
+      document.getElementById('kpiGatewayState').textContent = s.gatewayUp === null ? 'Sin verificar aún' : (s.gatewayUp ? 'Alcanzable (UP)' : 'Inaccesible (DOWN)');
+      document.getElementById('kpiLastScan').textContent = fmtTime(s.lastScanUtc);
+      document.getElementById('kpiNextScan').textContent = 'Próximo: ' + fmtTime(s.nextScanUtc);
+      document.getElementById('kpiLastCheck').textContent = fmtTime(s.lastCheckUtc);
+      document.getElementById('kpiNextCheck').textContent = 'Próximo: ' + fmtTime(s.nextCheckUtc);
+      document.getElementById('lastReportInfo').textContent = 'Último reporte diario: ' + fmtTime(s.lastDailyReportUtc);
+
+      renderQueue(s.priorityQueue, s.effectiveThresholdK);
+      renderExcluded(s.excludedList);
+      renderEvents(s.recentEvents);
+    }
+
+    function renderQueue(list, k) {
+      const c = document.getElementById('queueContainer');
+      if (!list || list.length === 0) {
+        c.innerHTML = '<div class="empty">No hay canarios activos todavía. Hacé clic en "Forzar Escaneo LAN".</div>';
+        return;
+      }
+      const rows = list.map((d, idx) => {
+        const pos = idx + 1;
+        const inTopK = pos <= k ? `<strong>#${pos}</strong>` : `#${pos}`;
+        const score = Math.round(d.reliabilityScore);
+        const fillColor = score >= 70 ? 'var(--green)' : score >= 40 ? 'var(--amber)' : 'var(--red)';
+        return `<tr>
+          <td>${inTopK}</td>
+          <td class="mono">${esc(d.ipAddress)}</td>
+          <td>${esc(d.hostname || '—')}</td>
+          <td class="mono">${esc(d.macAddress || '—')}</td>
+          <td><span class="score-bar"><span class="score-fill" style="width:${score}%;background:${fillColor}"></span></span>${score}%</td>
+          <td>${d.uptimePercent}% (${d.successfulProbes}/${d.totalProbes})</td>
+          <td><span class="badge ${d.lastProbeUp ? 'up' : 'down'}">${d.lastProbeUp ? 'UP' : 'DOWN'}</span> <span class="mono">${esc(d.lastProbeDetail || '')}</span></td>
+          <td><button class="small" onclick="setStatus('${encodeURIComponent(d.id)}','Excluded')">Excluir</button></td>
+        </tr>`;
+      }).join('');
+      c.innerHTML = `<table>
+        <thead><tr><th>Cola</th><th>IP</th><th>Hostname</th><th>MAC</th><th>Score</th><th>Uptime</th><th>Último Probe</th><th>Acción</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+    }
+
+    function renderExcluded(list) {
+      const c = document.getElementById('excludedContainer');
+      if (!list || list.length === 0) {
+        c.innerHTML = '<div class="empty">No hay dispositivos excluidos.</div>';
+        return;
+      }
+      const rows = list.map(d => `<tr>
+        <td class="mono">${esc(d.ipAddress)}</td>
+        <td>${esc(d.hostname || '—')}</td>
+        <td class="mono">${esc(d.macAddress || '—')}</td>
+        <td>${esc(d.exclusionReason || 'Excluido')}</td>
+        <td><button class="small" onclick="setStatus('${encodeURIComponent(d.id)}','Active')">Incluir</button></td>
+      </tr>`).join('');
+      c.innerHTML = `<table>
+        <thead><tr><th>IP</th><th>Hostname</th><th>MAC</th><th>Motivo</th><th>Acción</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+    }
+
+    function renderEvents(list) {
+      const c = document.getElementById('eventsContainer');
+      if (!list || list.length === 0) {
+        c.innerHTML = '<div class="empty">Sin eventos registrados aún.</div>';
+        return;
+      }
+      const rows = list.slice(0, 25).map(e => {
+        const sevClass = e.severity === 'Critical' ? 'crit' : e.severity === 'Warning' || e.severity === 'Error' ? 'warn' : 'info';
+        return `<tr>
+          <td class="mono" style="white-space:nowrap">${fmtTime(e.timestampUtc)}</td>
+          <td><span class="badge ${sevClass}">${esc(e.eventType)}</span></td>
+          <td>${esc(e.message)}${e.details ? `<div class="mono" style="color:var(--muted);margin-top:2px">${esc(e.details)}</div>` : ''}</td>
+        </tr>`;
+      }).join('');
+      c.innerHTML = `<table>
+        <thead><tr><th>Fecha/Hora</th><th>Tipo</th><th>Detalle</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+    }
+
+    async function triggerScan() {
+      showToast('Ejecutando escaneo LAN...');
+      const res = await fetch('/api/scan', { method: 'POST' });
+      const data = await res.json();
+      showToast(`Escaneo listo: ${data.totalDiscovered} detectados (${data.activeCanaries} activos).`);
+      loadStatus();
+    }
+
+    async function triggerCheck() {
+      showToast('Ejecutando chequeo en cascada...');
+      const res = await fetch('/api/check', { method: 'POST' });
+      const data = await res.json();
+      showToast(`Chequeo: ${data.currentState} (${data.probesExecuted} probes ejecutados).`);
+      loadStatus();
+    }
+
+    async function setStatus(encodedId, status) {
+      await fetch(`/api/devices/${encodedId}/status`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status, reason: status === 'Excluded' ? 'Excluido desde Dashboard' : null })
+      });
+      showToast(status === 'Excluded' ? 'Dispositivo excluido de la cola.' : 'Dispositivo reincorporado a la cola.');
+      loadStatus();
+    }
+
+    async function ackOutageDesktop() {
+      await fetch('/api/outage/ack', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source: 'Dashboard PC' })
+      });
+      showToast('Alertas repetitivas silenciadas hasta recuperación.');
+      loadStatus();
+    }
+
+    async function sendTest() {
+      showToast('Enviando correo SMTP de prueba...');
+      await fetch('/api/notifications/test', { method: 'POST' });
+      showToast('Correo de prueba enviado. Revisá tu casilla.');
+      loadStatus();
+    }
+
+    async function sendTestPush() {
+      showToast('Enviando notificación Push de prueba...');
+      try {
+        const res = await fetch('/api/notifications/test-push', { method: 'POST' });
+        let data = {};
+        try { data = await res.json(); } catch {}
+        if (!res.ok || data.sent === false) {
+          throw new Error(data.error || ('HTTP ' + res.status));
+        }
+        showToast(`Push de prueba enviado a ${data.devices} dispositivo(s).`);
+      } catch (e) {
+        showToast('Error enviando Push: ' + e.message);
+      }
+      loadStatus();
+    }
+
+    async function sendDaily() {
+      showToast('Enviando reporte diario ahora...');
+      await fetch('/api/notifications/daily', { method: 'POST' });
+      showToast('Reporte diario enviado.');
+      loadStatus();
+    }
+
+    async function copyMobileLink() {
+      try {
+        const res = await fetch('/api/mobile/pairing');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const url = data.mobileUrl || `${location.origin}/mobile.html#token=${encodeURIComponent(data.apiToken)}`;
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast(`URL copiada (${data.subscriptionCount} celular/es): ${url}`);
+        } catch {
+          window.prompt('Copiá este link y abrilo en Chrome desde tu celular:', url);
+        }
+      } catch (e) {
+        showToast('No se pudo obtener el link móvil: ' + e.message);
+      }
+    }
+
+    loadStatus();
+    setInterval(loadStatus, 5000);
+  </script>
+</body>
+</html>

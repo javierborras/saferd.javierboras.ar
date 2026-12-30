@@ -1,0 +1,24 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.db
+*.db-shm
+*.db-wal
+/data/
+src/DetectorIot.Service/data/
+publish/
+appsettings.Local.json
+appsettings.*.Local.json
+*.PublishSettings
+.env
+!.env.example
+
+# Android
+src/DetectorIot.Android/.gradle/
+src/DetectorIot.Android/.kotlin/
+src/DetectorIot.Android/build/
+src/DetectorIot.Android/app/build/
+src/DetectorIot.Android/local.properties
+src/DetectorIot.Android/keystore/

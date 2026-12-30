@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DetectorIot.Service/DetectorIot.Service.csproj" />
+    <Project Path="src/DetectorIot.CloudWatchdog/DetectorIot.CloudWatchdog.csproj" />
+    <Project Path="src/DetectorIot.Tray/DetectorIot.Tray.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DetectorIot.Tests/DetectorIot.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PortWatch.Domain/PortWatch.Domain.csproj" />
+    <Project Path="src/PortWatch.Application/PortWatch.Application.csproj" />
+    <Project Path="src/PortWatch.Infrastructure/PortWatch.Infrastructure.csproj" />
+    <Project Path="src/PortWatch.Service/PortWatch.Service.csproj" />
+    <Project Path="src/PortWatch.Setup/PortWatch.Setup.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PortWatch.Tests/PortWatch.Tests.csproj" />
+  </Folder>
+</Solution>
