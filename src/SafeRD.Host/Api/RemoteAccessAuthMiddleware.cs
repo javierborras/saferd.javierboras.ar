@@ -55,7 +55,8 @@ public sealed class RemoteAccessAuthMiddleware
 
     private static bool IsDirectLocalRequest(HttpContext context)
     {
-        if (context.Request.Headers.ContainsKey("CF-Connecting-IP") ||
+        if (context.Request.Headers.ContainsKey("Forwarded") ||
+            context.Request.Headers.ContainsKey("CF-Connecting-IP") ||
             context.Request.Headers.ContainsKey("X-Forwarded-For"))
         {
             return false;

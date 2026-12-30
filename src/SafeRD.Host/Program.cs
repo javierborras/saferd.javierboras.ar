@@ -14,9 +14,7 @@ using DetectorIot.Service.Workers;
 // Load optional .env before CreateBuilder so Smtp__* / CloudHeartbeat__* bind from environment.
 if (args.Contains("--nat-only"))
 {
-    var nat = Host.CreateApplicationBuilder();
-    nat.Services.AddHostedService<NatListener>();
-    await nat.Build().RunAsync();
+    await NatListener.ListenAsync(CancellationToken.None);
     return;
 }
 if (!args.Contains("--offline=true")) EnvFileLoader.Load();
@@ -89,7 +87,14 @@ builder.Services.AddSingleton<ICanaryProbe, HybridCanaryProbe>();
 builder.Services.AddSingleton<IGatewayGuard, GatewayGuard>();
 builder.Services.AddSingleton<ILanScanner, ArpLanScanner>();
 
-// Notifications (OCP: add more INotificationChannel implementations anytime)
+// Keep heartbeat and subscription secrets on their configured origins.
+builder.Services.AddHttpClient("notifications")
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+builder.Services.AddSingleton<Func<HttpClient>>(services =>
+{
+    var factory = services.GetRequiredService<IHttpClientFactory>();
+    return () => factory.CreateClient("notifications");
+});
 builder.Services.AddSingleton<INotificationChannel, SmtpNotificationChannel>();
 builder.Services.AddSingleton<INotificationChannel, WebPushNotificationChannel>();
 builder.Services.AddSingleton<INotificationDispatcher, NotificationDispatcher>();
@@ -124,7 +129,10 @@ await app.Services.GetRequiredService<global::PortWatch.Infrastructure.Persisten
 app.Use(async (context, next) =>
 {
     var request = context.Request;
-    if (request.Host.Host is not ("127.0.0.1" or "localhost") ||
+    var forwarded = request.Headers.ContainsKey("X-Forwarded-For") ||
+        request.Headers.ContainsKey("CF-Connecting-IP") || request.Headers.ContainsKey("Forwarded");
+    if ((context.Connection.LocalPort == ports && forwarded) ||
+        request.Host.Host is not ("127.0.0.1" or "localhost") ||
         (request.Headers.Origin.Count > 0 && request.Headers.Origin != $"http://{request.Host}"))
     {
         context.Response.StatusCode = 403;

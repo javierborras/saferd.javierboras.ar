@@ -13,7 +13,7 @@ internal sealed class NatListener(ILogger<NatListener> logger) : BackgroundServi
         catch (Exception error) { logger.LogError("NAT detenido ({Type})", error.GetType().Name); }
     }
 
-    private static async Task ListenAsync(CancellationToken stoppingToken)
+    internal static async Task ListenAsync(CancellationToken stoppingToken)
     {
         var builder = WebApplication.CreateBuilder();
         builder.Configuration.Sources.Clear();

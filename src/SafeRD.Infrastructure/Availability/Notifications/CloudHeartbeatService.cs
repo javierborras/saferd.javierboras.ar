@@ -29,7 +29,10 @@ public sealed class CloudHeartbeatService : ICloudHeartbeatService
     private DateTimeOffset? _lastSuccessUtc;
     private volatile string? _lastError;
 
+    private readonly Func<HttpClient> _createClient;
+
     public CloudHeartbeatService(
+        Func<HttpClient> createClient,
         IStateRepository stateRepository,
         IEventRepository eventRepository,
         IDeviceRepository deviceRepository,
@@ -53,6 +56,7 @@ public sealed class CloudHeartbeatService : ICloudHeartbeatService
         _monitorOptions = monitorOptions;
         _cloudOptions = cloudOptions;
         _logger = logger;
+        _createClient = createClient;
     }
 
     public bool? LastAttemptOk => _hasAttempted ? _lastAttemptOk : null;
@@ -85,6 +89,13 @@ public sealed class CloudHeartbeatService : ICloudHeartbeatService
         var baseUrl = opts.BaseUrl?.Trim().TrimEnd('/');
         if (!opts.Enabled || string.IsNullOrWhiteSpace(baseUrl) || string.IsNullOrWhiteSpace(opts.SharedSecret))
         {
+            return false;
+        }
+
+        if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var destination) ||
+            destination.Scheme != Uri.UriSchemeHttps || destination.UserInfo.Length != 0)
+        {
+            _logger.LogWarning("El destino de heartbeat requiere HTTPS");
             return false;
         }
 
@@ -150,7 +161,8 @@ public sealed class CloudHeartbeatService : ICloudHeartbeatService
             };
 
             var timeoutSec = Math.Clamp(opts.TimeoutSeconds, 3, 60);
-            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(timeoutSec) };
+            using var http = _createClient();
+            http.Timeout = TimeSpan.FromSeconds(timeoutSec);
             using var request = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/api/iot/heartbeat")
             {
                 Content = JsonContent.Create(payload)

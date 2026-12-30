@@ -23,7 +23,10 @@ public sealed class WebPushNotificationChannel : INotificationChannel
     private readonly IOptionsMonitor<CloudHeartbeatOptions> _cloudOptions;
     private readonly ILogger<WebPushNotificationChannel> _logger;
 
+    private readonly Func<HttpClient> _createClient;
+
     public WebPushNotificationChannel(
+        Func<HttpClient> createClient,
         IVapidKeyProvider vapidKeyProvider,
         IPushSubscriptionRepository subscriptionRepository,
         IApiTokenProvider apiTokenProvider,
@@ -37,6 +40,7 @@ public sealed class WebPushNotificationChannel : INotificationChannel
         _monitorOptions = monitorOptions;
         _cloudOptions = cloudOptions;
         _logger = logger;
+        _createClient = createClient;
     }
 
     public string ChannelName => "WebPush";
@@ -56,7 +60,7 @@ public sealed class WebPushNotificationChannel : INotificationChannel
             Subject = keys.Subject
         };
 
-        using var httpClient = new HttpClient();
+        using var httpClient = _createClient();
         var client = new PushServiceClient(httpClient)
         {
             DefaultAuthentication = vapidAuth
