@@ -19,6 +19,8 @@ Los cambios de servicio, firewall, NAT y la reconexión ActiveX exigen una máqu
 
 ## Condiciones pendientes de despliegue
 
+**Pruebas aplazadas hasta que el propietario esté frente al PC y confirme la ventana.** Seguir el [ADR-007](adr/ADR-007-validacion-presencial-etapa-6.md) antes de continuar.
+
 1. En una VM Windows con consola alternativa instalar la primera publicación con Setup. Verificar cuenta LocalService, ACL de data, inicio tras reinicio y ausencia de programadores duplicados.
 2. Detener y respaldar binarios, configuración y ambas bases. Actualizar con Setup, comprobar panel, avisos reales, carga de favoritos y reconexión ActiveX desde otra red en ventana acordada.
 3. Detener SafeRD y restaurar el conjunto anterior completo. Si se vuelve a los servicios independientes, desactivar SafeRD antes de reactivarlos. Comparar tablas NAT sin escribir y comprobar acceso alternativo antes del retiro definitivo.
