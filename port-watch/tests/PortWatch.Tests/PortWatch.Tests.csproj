@@ -13,7 +13,7 @@
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../src/SafeRD.Application/SafeRD.Application.csproj" />
+    <ProjectReference Include="../../../src/SafeRD.Infrastructure/SafeRD.Infrastructure.csproj" />
     <ProjectReference Include="../../../src/SafeRD.Domain/SafeRD.Domain.csproj" />
   </ItemGroup>
 </Project>

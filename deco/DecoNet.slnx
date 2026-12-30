@@ -1,5 +1,5 @@
 <Solution>
   <Project Path="Deco.Check/Deco.Check.csproj" />
   <Project Path="Deco.Gateway/Deco.Gateway.csproj" />
-  <Project Path="Deco.Tmp/Deco.Tmp.csproj" />
+  <Project Path="../src/SafeRD.Infrastructure/Deco.Tmp/Deco.Tmp.csproj" />
 </Solution>

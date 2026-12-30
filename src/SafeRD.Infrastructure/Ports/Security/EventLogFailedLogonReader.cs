@@ -6,6 +6,7 @@ using PortWatch.Domain.Models;
 
 namespace PortWatch.Infrastructure.Security;
 
+[System.Runtime.Versioning.SupportedOSPlatform("windows")]
 public sealed class EventLogFailedLogonReader : IFailedLogonReader
 {
     private readonly ILogger<EventLogFailedLogonReader> _logger;
@@ -82,3 +83,4 @@ public sealed class EventLogFailedLogonReader : IFailedLogonReader
         }
     }
 }
+

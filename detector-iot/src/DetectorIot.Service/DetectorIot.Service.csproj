@@ -7,8 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Lib.Net.Http.WebPush" Version="3.3.1" />
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.16" />
   </ItemGroup>
 
@@ -23,5 +21,5 @@
     </Content>
   </ItemGroup>
 
-  <ItemGroup><ProjectReference Include="../../../src/SafeRD.Application/SafeRD.Application.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../../../src/SafeRD.Infrastructure/SafeRD.Infrastructure.csproj" /></ItemGroup>
 </Project>

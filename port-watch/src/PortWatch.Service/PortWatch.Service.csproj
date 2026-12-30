@@ -9,6 +9,6 @@
   <ItemGroup>
     <ProjectReference Include="../../../src/SafeRD.Application/SafeRD.Application.csproj" />
     <ProjectReference Include="../../../src/SafeRD.Domain/SafeRD.Domain.csproj" />
-    <ProjectReference Include="..\PortWatch.Infrastructure\PortWatch.Infrastructure.csproj" />
+    <ProjectReference Include="../../../src/SafeRD.Infrastructure/SafeRD.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

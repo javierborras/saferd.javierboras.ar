@@ -2,7 +2,7 @@
   <Folder Name="/deco/">
     <Project Path="deco/Deco.Check/Deco.Check.csproj" />
     <Project Path="deco/Deco.Gateway/Deco.Gateway.csproj" />
-    <Project Path="deco/Deco.Tmp/Deco.Tmp.csproj" />
+    <Project Path="src/SafeRD.Infrastructure/Deco.Tmp/Deco.Tmp.csproj" />
   </Folder>
   <Folder Name="/detector-iot/" />
   <Folder Name="/detector-iot/src/">
@@ -17,7 +17,7 @@
   <Folder Name="/port-watch/src/">
     <Project Path="src/SafeRD.Application/SafeRD.Application.csproj" />
     <Project Path="src/SafeRD.Domain/SafeRD.Domain.csproj" />
-    <Project Path="port-watch/src/PortWatch.Infrastructure/PortWatch.Infrastructure.csproj" />
+    <Project Path="src/SafeRD.Infrastructure/SafeRD.Infrastructure.csproj" />
     <Project Path="port-watch/src/PortWatch.Service/PortWatch.Service.csproj" />
     <Project Path="port-watch/src/PortWatch.Setup/PortWatch.Setup.csproj" />
   </Folder>

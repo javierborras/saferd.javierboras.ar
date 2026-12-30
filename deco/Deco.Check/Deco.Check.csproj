@@ -1,7 +1,7 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\Deco.Tmp\Deco.Tmp.csproj" />
+    <ProjectReference Include="../../src/SafeRD.Infrastructure/Deco.Tmp/Deco.Tmp.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
