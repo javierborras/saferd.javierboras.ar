@@ -25,12 +25,18 @@ public sealed class PortWatchIntegrationService : IPortWatchIntegrationService
     public Task<PortWatchStatusDto> GetStatusAsync(CancellationToken cancellationToken) =>
         _client.GetStatusAsync(cancellationToken);
 
+    public Task IngestAsync(PortWatchIngestRequest request, CancellationToken cancellationToken) =>
+        new PortEventSink(_events, _notifications, _clock).IngestAsync(request, cancellationToken);
+}
+
+public sealed class PortEventSink(IEventRepository events, INotificationDispatcher notifications, ISystemClock clock) : IPortEventSink
+{
     public async Task IngestAsync(PortWatchIngestRequest request, CancellationToken cancellationToken)
     {
-        var timestamp = request.TimestampUtc == default ? _clock.UtcNow : request.TimestampUtc;
+        var timestamp = request.TimestampUtc == default ? clock.UtcNow : request.TimestampUtc;
         var severity = NormalizeSeverity(request.Severity);
 
-        await _events.AppendAsync(
+        await events.AppendAsync(
             "PORT_" + request.Kind.ToUpperInvariant(),
             severity,
             request.Message,
@@ -43,7 +49,7 @@ public sealed class PortWatchIntegrationService : IPortWatchIntegrationService
             return;
         }
 
-        await _notifications.DispatchAsync(
+        await notifications.DispatchAsync(
             new NotificationMessage(
                 NotificationKind.PortWatchAlert,
                 $"[Port Watch] {request.Message}",

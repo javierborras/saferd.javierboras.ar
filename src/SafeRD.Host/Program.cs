@@ -7,12 +7,19 @@ using DetectorIot.Service.Infrastructure;
 using DetectorIot.Service.Infrastructure.Network;
 using DetectorIot.Service.Infrastructure.Notifications;
 using DetectorIot.Service.Infrastructure.Persistence;
-using DetectorIot.Service.Infrastructure.PortWatch;
+
 using DetectorIot.Service.Infrastructure.Power;
 using DetectorIot.Service.Workers;
 
 // Load optional .env before CreateBuilder so Smtp__* / CloudHeartbeat__* bind from environment.
-EnvFileLoader.Load();
+if (args.Contains("--nat-only"))
+{
+    var nat = Host.CreateApplicationBuilder();
+    nat.Services.AddHostedService<NatListener>();
+    await nat.Build().RunAsync();
+    return;
+}
+if (!args.Contains("--offline=true")) EnvFileLoader.Load();
 
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 {
@@ -26,7 +33,7 @@ builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, relo
 // Support running as a Windows Service (Session 0) as well as console mode
 builder.Host.UseWindowsService(options =>
 {
-    options.ServiceName = "DetectorIotService";
+    options.ServiceName = "SafeRD";
 });
 
 // Bind strongly-typed options
@@ -35,17 +42,27 @@ builder.Services.Configure<CloudHeartbeatOptions>(builder.Configuration.GetSecti
 builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection(SmtpOptions.SectionName));
 builder.Services.Configure<PortWatchOptions>(builder.Configuration.GetSection(PortWatchOptions.SectionName));
 
-builder.Services.AddCors(options =>
+static int LocalPort(IConfiguration config, string key)
 {
-    options.AddDefaultPolicy(policy =>
-        policy.AllowAnyOrigin()
-              .AllowAnyHeader()
-              .AllowAnyMethod());
-});
+    var uri = new Uri(config[key] ?? throw new InvalidOperationException(key));
+    if (uri.Scheme != "http" || uri.Host != "127.0.0.1" || uri.Port <= 0)
+        throw new InvalidOperationException(key);
+    return uri.Port;
+}
 
-// Configure Kestrel listen URL from Monitor:ListenUrl
-var listenUrl = builder.Configuration.GetValue<string>("Monitor:ListenUrl") ?? "http://127.0.0.1:5055";
-builder.WebHost.UseUrls(listenUrl);
+var dashboard = LocalPort(builder.Configuration, "Monitor:ListenUrl");
+var ports = LocalPort(builder.Configuration, "PortWatch:ListenUrl");
+if (dashboard == ports || builder.Configuration.GetSection("Kestrel:Endpoints").Exists())
+    throw new InvalidOperationException("Revisar listeners locales");
+builder.WebHost.ConfigureKestrel(server =>
+{
+    server.Listen(System.Net.IPAddress.Loopback, dashboard);
+    server.Listen(System.Net.IPAddress.Loopback, ports);
+});
+var workers = !args.Contains("--offline=true");
+builder.AddPorts(workers);
+if (workers && builder.Configuration.GetValue<bool>("NatEnabled"))
+    builder.Services.AddHostedService<NatListener>();
 
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
@@ -86,25 +103,41 @@ builder.Services.AddSingleton<IDiscoveryService, DiscoveryService>();
 builder.Services.AddSingleton<ICascadeCheckService, CascadeCheckService>();
 builder.Services.AddSingleton<IDailyHealthReportService, DailyHealthReportService>();
 builder.Services.AddSingleton<IOutageMonitorCoordinator, OutageMonitorCoordinator>();
-builder.Services.AddHttpClient<IPortWatchClient, PortWatchHttpClient>((sp, client) =>
-{
-    var timeout = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<PortWatchOptions>>().Value.TimeoutSeconds;
-    client.Timeout = TimeSpan.FromSeconds(Math.Max(2, timeout));
-});
+builder.Services.AddSingleton<IPortWatchClient, LocalPortStatus>();
 builder.Services.AddSingleton<IPortWatchIntegrationService, PortWatchIntegrationService>();
 
-// Background workers
-builder.Services.AddHostedService<DiscoveryWorker>();
-builder.Services.AddHostedService<CascadeCheckWorker>();
-builder.Services.AddHostedService<DailyHealthReportWorker>();
-builder.Services.AddHostedService<CloudHeartbeatWorker>();
+if (workers)
+{
+    builder.Services.AddHostedService<DiscoveryWorker>();
+    builder.Services.AddHostedService<CascadeCheckWorker>();
+    builder.Services.AddHostedService<DailyHealthReportWorker>();
+    builder.Services.AddHostedService<CloudHeartbeatWorker>();
 
+}
 var app = builder.Build();
 
 // Initialize SQLite schema before starting background loops
 var dbInit = app.Services.GetRequiredService<SqliteDatabaseInitializer>();
 await dbInit.InitializeAsync(CancellationToken.None);
 
+await app.Services.GetRequiredService<global::PortWatch.Infrastructure.Persistence.SqlitePortWatchStore>().InitializeAsync(default);
+app.Use(async (context, next) =>
+{
+    var request = context.Request;
+    if (request.Host.Host is not ("127.0.0.1" or "localhost") ||
+        (request.Headers.Origin.Count > 0 && request.Headers.Origin != $"http://{request.Host}"))
+    {
+        context.Response.StatusCode = 403;
+        return;
+    }
+    await next();
+});
+app.MapWhen(ctx => ctx.Connection.LocalPort == ports, branch =>
+{
+    branch.UseRouting();
+    branch.UseEndpoints(routes => routes.MapPorts());
+});
+app.UseRouting();
 app.UseDefaultFiles();
 app.UseStaticFiles(new StaticFileOptions
 {
@@ -122,7 +155,7 @@ app.UseStaticFiles(new StaticFileOptions
         }
     }
 });
-app.UseCors();
+
 app.UseMiddleware<RemoteAccessAuthMiddleware>();
 app.MapDashboardEndpoints();
 

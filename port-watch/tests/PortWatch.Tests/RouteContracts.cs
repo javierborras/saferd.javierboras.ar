@@ -12,14 +12,14 @@ public class RouteContracts
     }
 
     [Theory]
-    [InlineData("PortWatch.Service/Program.cs", "Get:status Post:scan Get:bans Post:bans/unban")]
-    [InlineData("DetectorIot.Service/Api/DashboardEndpoints.cs", "Get:status Get:ports Post:integrations/portwatch Post:scan Post:check Post:devices/{id}/status Post:outage/ack Post:notifications/test Post:notifications/test-push Post:notifications/daily Get:push/public-key Get:push/subscriptions Post:push/subscribe Post:push/unsubscribe Get:mobile/pairing")]
+    [InlineData("Ports/PortModule.cs", "Get:status Post:scan Get:bans Post:bans/unban")]
+    [InlineData("Api/DashboardEndpoints.cs", "Get:status Get:ports Post:integrations/portwatch Post:scan Post:check Post:devices/{id}/status Post:outage/ack Post:notifications/test Post:notifications/test-push Post:notifications/daily Get:push/public-key Get:push/subscriptions Post:push/subscribe Post:push/unsubscribe Get:mobile/pairing")]
     public void LocalRouteInventory(string path, string contracts)
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (!File.Exists(Path.Combine(root.FullName, "SafeRD.slnx"))) root = root.Parent!;
-        var ports = path.StartsWith("PortWatch");
-        var source = File.ReadAllText(Path.Combine(root.FullName, ports ? "port-watch/src" : "detector-iot/src", path));
+        var ports = path.StartsWith("Ports");
+        var source = File.ReadAllText(Path.Combine(root.FullName, "src/SafeRD.Host", path));
         if (!ports) Assert.Contains("MapGroup(\"/api\")", source);
         foreach (var contract in contracts.Split(' '))
         {

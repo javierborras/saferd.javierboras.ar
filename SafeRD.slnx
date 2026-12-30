@@ -1,13 +1,11 @@
 <Solution>
   <Folder Name="/deco/">
     <Project Path="deco/Deco.Check/Deco.Check.csproj" />
-    <Project Path="deco/Deco.Gateway/Deco.Gateway.csproj" />
     <Project Path="src/SafeRD.Infrastructure/Deco.Tmp/Deco.Tmp.csproj" />
   </Folder>
   <Folder Name="/detector-iot/" />
   <Folder Name="/detector-iot/src/">
     <Project Path="detector-iot/src/DetectorIot.CloudWatchdog/DetectorIot.CloudWatchdog.csproj" />
-    <Project Path="detector-iot/src/DetectorIot.Service/DetectorIot.Service.csproj" />
     <Project Path="detector-iot/src/DetectorIot.Tray/DetectorIot.Tray.csproj" />
   </Folder>
   <Folder Name="/detector-iot/tests/">
@@ -18,10 +16,10 @@
     <Project Path="src/SafeRD.Application/SafeRD.Application.csproj" />
     <Project Path="src/SafeRD.Domain/SafeRD.Domain.csproj" />
     <Project Path="src/SafeRD.Infrastructure/SafeRD.Infrastructure.csproj" />
-    <Project Path="port-watch/src/PortWatch.Service/PortWatch.Service.csproj" />
     <Project Path="port-watch/src/PortWatch.Setup/PortWatch.Setup.csproj" />
   </Folder>
   <Folder Name="/port-watch/tests/">
     <Project Path="port-watch/tests/PortWatch.Tests/PortWatch.Tests.csproj" />
   </Folder>
+  <Project Path="src/SafeRD.Host/SafeRD.Host.csproj" />
 </Solution>

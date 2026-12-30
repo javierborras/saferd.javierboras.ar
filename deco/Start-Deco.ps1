@@ -10,7 +10,7 @@ param(
     [switch]$Simulation
 )
 $ErrorActionPreference = "Stop"
-$exe = Join-Path $PSScriptRoot "Deco.Gateway/bin/Release/net10.0/Deco.Gateway.dll"
+$exe = Join-Path $PSScriptRoot "../src/SafeRD.Host/bin/Release/net10.0-windows/SafeRD.Host.dll"
 if (!(Test-Path -LiteralPath $exe)) { throw "Compilar primero con dotnet build -c Release" }
 if (!$Origin.IsAbsoluteUri -or $Origin.Scheme -ne 'https' -or $Origin.PathAndQuery -ne '/') { throw 'Se requiere origen HTTPS sin ruta' }
 $settings = @{
@@ -40,7 +40,7 @@ try {
         $previous[$k]=[Environment]::GetEnvironmentVariable($k,'Process')
         [Environment]::SetEnvironmentVariable($k,[string]$settings[$k],'Process')
     }
-    & dotnet $exe
+    & dotnet $exe --nat-only
 } finally {
     Pop-Location
     foreach ($k in $previous.Keys) { [Environment]::SetEnvironmentVariable($k,$previous[$k],'Process') }

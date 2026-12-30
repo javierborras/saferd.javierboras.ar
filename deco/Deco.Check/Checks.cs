@@ -112,9 +112,10 @@ static class Checks
         var origin = "https://127.0.0.1:" + port;
         var path = Path.GetTempFileName();
         var pwd = Convert.ToHexString(RandomNumberGenerator.GetBytes(20));
-        var gateway = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../Deco.Gateway/bin", new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name, "net10.0/Deco.Gateway.dll"));
+        var gateway = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../src/SafeRD.Host/bin", new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name, "net10.0-windows/SafeRD.Host.dll"));
         var start = new ProcessStartInfo("dotnet") { UseShellExecute = false, CreateNoWindow = true };
         start.ArgumentList.Add(gateway);
+        start.ArgumentList.Add("--nat-only");
         var env = start.Environment;
         env["PublicOrigin"] = origin; env["ServerPfx"] = path; env["ServerPassword"] = pwd;
         env["AdminSha256"] = Hash(admin); env["ReaderSha256"] = Hash(reader);
@@ -144,6 +145,7 @@ static class Checks
             using var feed = await read.GetAsync("/port");
             Assert(feed.Content.Headers.ContentType?.MediaType == "text/plain");
             Assert(await feed.Content.ReadAsStringAsync() == "49001");
+            Assert((await control.GetAsync("/api/bans")).StatusCode == HttpStatusCode.NotFound);
             Assert((await read.GetAsync("/")).StatusCode == HttpStatusCode.Forbidden);
             try { Assert(!(await bad.GetAsync("/port")).IsSuccessStatusCode); } catch (HttpRequestException) { }
             Assert((await control.GetStringAsync("/")).Contains("Puerto WAN"));
