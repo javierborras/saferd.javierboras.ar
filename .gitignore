@@ -38,19 +38,19 @@
 **/.pytest_cache/
 
 /local/
-/terminals/Source/packages/
-/terminals/Build/Output/
+/clients/terminals/Source/packages/
+/clients/terminals/Build/Output/
 
 # Solo mantener los cambios propios y la licencia de Terminals.
-/terminals/*
-!/terminals/LICENSE.md
-!/terminals/Source/
-/terminals/Source/*
-!/terminals/Source/Terminals.Plugins.Rdp/
-/terminals/Source/Terminals.Plugins.Rdp/*
-!/terminals/Source/Terminals.Plugins.Rdp/DecoPortFeed.cs
-!/terminals/Source/Terminals.Plugins.Rdp/RDPConnection.cs
-!/terminals/Source/Terminals.Plugins.Rdp/Terminals.Plugins.Rdp.csproj
+/clients/terminals/*
+!/clients/terminals/LICENSE.md
+!/clients/terminals/Source/
+/clients/terminals/Source/*
+!/clients/terminals/Source/Terminals.Plugins.Rdp/
+/clients/terminals/Source/Terminals.Plugins.Rdp/*
+!/clients/terminals/Source/Terminals.Plugins.Rdp/DecoPortFeed.cs
+!/clients/terminals/Source/Terminals.Plugins.Rdp/RDPConnection.cs
+!/clients/terminals/Source/Terminals.Plugins.Rdp/Terminals.Plugins.Rdp.csproj
 *.pin
 *.key
 *.p12
@@ -62,3 +62,7 @@
 /research/deco/*estado*.txt
 /research/deco/API-Deco-X50.md
 /research/deco/.*/
+
+/terminals/
+**/build/
+**/data/

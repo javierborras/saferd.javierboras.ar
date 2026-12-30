@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 $revision = '7c4b2bae749cb9e3f5474f3f10e46ec5214fc726'
 $cache = Join-Path $PSScriptRoot "local/terminals-$revision"
-$target = Join-Path $PSScriptRoot 'terminals'
+$target = Join-Path $PSScriptRoot 'clients/terminals'
 if (!(Test-Path "$cache/.git")) {
     git clone --no-checkout https://github.com/Terminals-Origin/Terminals.git $cache
     if ($LASTEXITCODE) { throw 'No se pudo descargar Terminals' }

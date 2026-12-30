@@ -1,7 +1,7 @@
 param([switch]$SkipBuild)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
-if (!(Test-Path terminals/Source/Terminals/Terminals.csproj)) { & ./Restore-Terminals.ps1 }
+if (!(Test-Path clients/terminals/Source/Terminals/Terminals.csproj)) { & ./Restore-Terminals.ps1 }
 function Invoke-BuildStep($exe, [string[]]$options) {
     & $exe @options
     if ($LASTEXITCODE) { throw "$exe failed ($LASTEXITCODE)" }
@@ -13,10 +13,9 @@ if (!$SkipBuild) { Invoke-BuildStep dotnet @('build','deco/DecoNet.slnx','-c','R
 Push-Location deco
 try { Invoke-BuildStep dotnet @('run','--no-build','-c','Release','--project','Deco.Check') }
 finally { Pop-Location }
-$refs = "$HOME/.nuget/packages/microsoft.netframework.referenceassemblies.net40/1.0.3/build/"
-$flags = @("/p:SolutionDir=$PSScriptRoot\terminals\Source\","/p:RestoreRepositoryPath=$PSScriptRoot\terminals\Source\packages",'/nologo','/v:q','/p:Configuration=Debug','/p:RestorePackagesConfig=true')
-if (Test-Path $refs) { $flags += "/p:TargetFrameworkRootPath=$refs" }
+$flags = @("/p:SolutionDir=$PSScriptRoot\clients\terminals\Source\","/p:RestoreRepositoryPath=$PSScriptRoot\clients\terminals\Source\packages",'/p:TargetFrameworkVersion=v4.8','/nologo','/v:q','/p:Configuration=Debug','/p:RestorePackagesConfig=true')
+Invoke-BuildStep python @('tools/prepare-terminal.py')
 foreach ($project in 'Terminals','Terminals.Plugins.Rdp') {
-    Invoke-BuildStep $msbuild (@("terminals/Source/$project/$project.csproj",'/restore') + $flags)
+    Invoke-BuildStep $msbuild (@("clients/terminals/Source/$project/$project.csproj",'/restore') + $flags)
 }
 

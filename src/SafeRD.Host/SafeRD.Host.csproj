@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../shared/PortFeed.cs" Link="PortFeed.cs" />
+    <Compile Include="../../contracts/PortFeed.cs" Link="PortFeed.cs" />
     <ProjectReference Include="../SafeRD.Infrastructure/SafeRD.Infrastructure.csproj" />
     <ProjectReference Include="../SafeRD.Infrastructure/Deco.Tmp/Deco.Tmp.csproj" />
     <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.16" />

@@ -9,7 +9,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Terminals.Plugins.Rdp</RootNamespace>
     <AssemblyName>Terminals.Plugins.Rdp</AssemblyName>
-    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <SccProjectName>SAK</SccProjectName>
     <SccLocalPath>SAK</SccLocalPath>
@@ -71,7 +71,7 @@
     </Compile>
     <Compile Include="RdpClientErrorMessages.cs" />
     <Compile Include="DecoPortFeed.cs" />
-    <Compile Include="..\..\..\shared\PortFeed.cs"><Link>PortFeed.cs</Link></Compile>
+    <Compile Include="..\..\..\..\contracts\PortFeed.cs"><Link>PortFeed.cs</Link></Compile>
     <Compile Include="RDPConnection.cs">
       <SubType>Component</SubType>
     </Compile>
