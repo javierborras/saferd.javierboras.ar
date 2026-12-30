@@ -141,7 +141,9 @@ static class Checks
                 catch (HttpRequestException) { await Task.Delay(150); }
                 Assert(!proc.HasExited);
             }
-            Assert(await read.GetStringAsync("/port") == "49001");
+            using var feed = await read.GetAsync("/port");
+            Assert(feed.Content.Headers.ContentType?.MediaType == "text/plain");
+            Assert(await feed.Content.ReadAsStringAsync() == "49001");
             Assert((await read.GetAsync("/")).StatusCode == HttpStatusCode.Forbidden);
             try { Assert(!(await bad.GetAsync("/port")).IsSuccessStatusCode); } catch (HttpRequestException) { }
             Assert((await control.GetStringAsync("/")).Contains("Puerto WAN"));

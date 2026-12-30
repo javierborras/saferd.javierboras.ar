@@ -1,0 +1,27 @@
+<Solution>
+  <Folder Name="/deco/">
+    <Project Path="deco/Deco.Check/Deco.Check.csproj" />
+    <Project Path="deco/Deco.Gateway/Deco.Gateway.csproj" />
+    <Project Path="deco/Deco.Tmp/Deco.Tmp.csproj" />
+  </Folder>
+  <Folder Name="/detector-iot/" />
+  <Folder Name="/detector-iot/src/">
+    <Project Path="detector-iot/src/DetectorIot.CloudWatchdog/DetectorIot.CloudWatchdog.csproj" />
+    <Project Path="detector-iot/src/DetectorIot.Service/DetectorIot.Service.csproj" />
+    <Project Path="detector-iot/src/DetectorIot.Tray/DetectorIot.Tray.csproj" />
+  </Folder>
+  <Folder Name="/detector-iot/tests/">
+    <Project Path="detector-iot/tests/DetectorIot.Tests/DetectorIot.Tests.csproj" />
+  </Folder>
+  <Folder Name="/port-watch/" />
+  <Folder Name="/port-watch/src/">
+    <Project Path="port-watch/src/PortWatch.Application/PortWatch.Application.csproj" />
+    <Project Path="port-watch/src/PortWatch.Domain/PortWatch.Domain.csproj" />
+    <Project Path="port-watch/src/PortWatch.Infrastructure/PortWatch.Infrastructure.csproj" />
+    <Project Path="port-watch/src/PortWatch.Service/PortWatch.Service.csproj" />
+    <Project Path="port-watch/src/PortWatch.Setup/PortWatch.Setup.csproj" />
+  </Folder>
+  <Folder Name="/port-watch/tests/">
+    <Project Path="port-watch/tests/PortWatch.Tests/PortWatch.Tests.csproj" />
+  </Folder>
+</Solution>
