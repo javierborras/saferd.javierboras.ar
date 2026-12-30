@@ -1,15 +1,14 @@
 using DetectorIot.Service.Configuration;
 using DetectorIot.Service.Domain.Abstractions;
 using DetectorIot.Service.Domain.Models;
-using Microsoft.Extensions.Options;
 
 namespace DetectorIot.Service.Application;
 
-public sealed class OutageStateMachine : IOutageStateMachine
+public class OutageStateMachineRules : IOutageStateMachine
 {
-    private readonly IOptionsMonitor<MonitorOptions> _options;
+    private readonly Func<MonitorOptions> _options;
 
-    public OutageStateMachine(IOptionsMonitor<MonitorOptions> options)
+    protected OutageStateMachineRules(Func<MonitorOptions> options)
     {
         _options = options;
     }
@@ -23,7 +22,7 @@ public sealed class OutageStateMachine : IOutageStateMachine
         int downCount,
         bool fastConfirmFailed)
     {
-        var opts = _options.CurrentValue;
+        var opts = _options();
 
         if (!gatewayUp)
         {

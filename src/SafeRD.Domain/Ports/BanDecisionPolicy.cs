@@ -1,20 +1,19 @@
-using Microsoft.Extensions.Options;
 using PortWatch.Domain.Models;
 
 namespace PortWatch.Application;
 
-public sealed class BanDecisionPolicy
+public class BanDecisionPolicyRules
 {
-    private readonly IOptionsMonitor<PortWatchOptions> _options;
+    private readonly Func<PortWatchOptions> _options;
 
-    public BanDecisionPolicy(IOptionsMonitor<PortWatchOptions> options)
+    protected BanDecisionPolicyRules(Func<PortWatchOptions> options)
     {
         _options = options;
     }
 
     public bool ShouldConsider(FailedLogonAttempt attempt)
     {
-        var opts = _options.CurrentValue;
+        var opts = _options();
         if (!opts.AutoBanEnabled)
         {
             return false;
@@ -41,13 +40,13 @@ public sealed class BanDecisionPolicy
 
     public bool ShouldBan(int failuresInWindow)
     {
-        var threshold = Math.Max(1, _options.CurrentValue.FailedLogonsBeforeBan);
+        var threshold = Math.Max(1, _options().FailedLogonsBeforeBan);
         return failuresInWindow >= threshold;
     }
 
     public DateTimeOffset ComputeExpiry(DateTimeOffset utcNow) =>
-        utcNow.AddHours(Math.Max(1, _options.CurrentValue.BanDurationHours));
+        utcNow.AddHours(Math.Max(1, _options().BanDurationHours));
 
     public DateTimeOffset WindowStart(DateTimeOffset utcNow) =>
-        utcNow.AddMinutes(-Math.Max(1, _options.CurrentValue.FailedLogonWindowMinutes));
+        utcNow.AddMinutes(-Math.Max(1, _options().FailedLogonWindowMinutes));
 }

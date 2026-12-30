@@ -2,6 +2,15 @@ using Xunit;
 
 public class RouteContracts
 {
+    [Fact]
+    public void DomainHasNoInfrastructureDependencies()
+    {
+        var assembly = typeof(Deco.Tmp.PortSelection).Assembly;
+        Assert.All(assembly.GetReferencedAssemblies(), dependency =>
+            Assert.True(dependency.Name!.StartsWith("System.") && !dependency.Name.StartsWith("System.Net.Http")));
+        Assert.Equal(51003, Deco.Tmp.PortSelection.Choose(51000, 51003, ["51000-51001"], count => count - 1));
+    }
+
     [Theory]
     [InlineData("PortWatch.Service/Program.cs", "Get:status Post:scan Get:bans Post:bans/unban")]
     [InlineData("DetectorIot.Service/Api/DashboardEndpoints.cs", "Get:status Get:ports Post:integrations/portwatch Post:scan Post:check Post:devices/{id}/status Post:outage/ack Post:notifications/test Post:notifications/test-push Post:notifications/daily Get:push/public-key Get:push/subscriptions Post:push/subscribe Post:push/unsubscribe Get:mobile/pairing")]

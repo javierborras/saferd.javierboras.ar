@@ -6,14 +6,14 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Options" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.16" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\PortWatch.Application\PortWatch.Application.csproj" />
-    <ProjectReference Include="..\..\src\PortWatch.Domain\PortWatch.Domain.csproj" />
+    <ProjectReference Include="../../../src/SafeRD.Application/SafeRD.Application.csproj" />
+    <ProjectReference Include="../../../src/SafeRD.Domain/SafeRD.Domain.csproj" />
   </ItemGroup>
 </Project>

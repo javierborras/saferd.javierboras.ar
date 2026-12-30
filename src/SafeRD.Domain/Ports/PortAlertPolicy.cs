@@ -1,21 +1,20 @@
-using Microsoft.Extensions.Options;
 using PortWatch.Domain.Abstractions;
 using PortWatch.Domain.Models;
 
 namespace PortWatch.Application;
 
-public sealed class PortAlertPolicy : IPortAlertPolicy
+public class PortAlertPolicyRules : IPortAlertPolicy
 {
-    private readonly IOptionsMonitor<PortWatchOptions> _options;
+    private readonly Func<PortWatchOptions> _options;
 
-    public PortAlertPolicy(IOptionsMonitor<PortWatchOptions> options)
+    protected PortAlertPolicyRules(Func<PortWatchOptions> options)
     {
         _options = options;
     }
 
     public AlertSeverity Classify(PortChange change)
     {
-        var opts = _options.CurrentValue;
+        var opts = _options();
         var sensitive = opts.SensitivePorts.Contains(change.LocalPort);
         var expected = opts.ExpectedPorts.Contains(change.LocalPort);
 
