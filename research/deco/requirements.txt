@@ -1,0 +1,1 @@
+tplink-deco-api==2.2.0

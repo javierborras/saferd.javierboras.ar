@@ -1,7 +1,15 @@
 # Handoff para continuar en otra sesión
 
+## Integración SafeRD
+
+La raíz contiene build-rdp.ps1 para Windows con .NET 10, VS 2022 y referencias .NET Framework 4.0. Compila Terminals y el plugin RDP en terminals/Build/Output/Debug, y corre Deco.Check simulado. Ver [configuración](../deco/README.md) e [investigación](../research/deco/README.md).
+
+Terminals proviene de https://github.com/Terminals-Origin/Terminals en 7c4b2bae749cb9e3f5474f3f10e46ec5214fc726 con los cambios locales en Terminals.Plugins.Rdp. Conservar [licencia](../terminals/LICENSE.md). El plugin y el gateway comparten shared/PortFeed.cs. Antes de desplegar, revisar log4net 2.0.0, System.Net.Http, la terminación HTTPS en IIS y la reconexión ActiveX desde otra red con acceso alternativo. El gateway no está instalado. El CRUD real anterior usó una regla temporal. Port Watch sigue siendo independiente.
+
+## Antecedentes de Port Watch
+
 Fecha: 2026-12-30  
-Repo: `C:\Mis Repos\saferd.javierboras.ar`  
+Repo: `F:\Repo\saferd.javierboras.ar`
 Origen del código: `C:\RepoDoS` (copia limpia; el original sigue ahí)
 
 Leé esto primero, después [`PLAN.md`](PLAN.md) y los [ADR](adr/).
@@ -31,12 +39,12 @@ Bajar el riesgo del server Windows con IIS y RDP, detrás de Huawei + TP-Link De
 
 ## Qué no está hecho
 
-- Inventario W0 en el server real. El server `192.168.68.105` no se inventarió desde la notebook.
+- Inventario W0 en el server real. El server `IP_SERVIDOR` no se inventarió desde la notebook.
 - Instalar Port Watch en el server.
 - Sacar RDP de internet / Tailscale.
 - Encerrar 80/443 detrás de Cloudflare.
 - CrowdSec.
-- PoC usable de la API del Deco. En `C:\RepoDoS\deco-poc` solo había un clone del SDK `tplink-deco-api` 2.2.0, un `.venv` roto y ningún script de PoC. **No se copió a este repo.**
+
 - `docs/inventory.md` y runbooks de W0–W6.
 
 ## Decisiones que no hay que reabrir sin motivo
@@ -51,11 +59,11 @@ Ver ADR:
 
 Forwards vigentes (app Deco, 2026-12-29):
 
-- `80` → `192.168.68.105:80`
-- `443` → `192.168.68.105:443`
-- `43389` → `192.168.68.105:3389`
+- `80` → `IP_SERVIDOR:80`
+- `443` → `IP_SERVIDOR:443`
+- `PUERTO_WAN_RDP` → `IP_SERVIDOR:3389`
 
-Port Watch mira puertos internos (`3389`, no `43389`).
+Port Watch mira puertos internos (`3389`, no `PUERTO_WAN_RDP`).
 
 ## Cómo trabajar
 

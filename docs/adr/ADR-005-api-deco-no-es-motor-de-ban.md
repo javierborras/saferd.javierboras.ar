@@ -6,9 +6,9 @@ Contexto: Deco X50 delante del server. Hubo un intento de PoC de la API local.
 
 ## Contexto
 
-Se evaluó usar la API del Deco para reaccionar a un ataque. En el firmware, `black_list` bloquea MACs de clientes LAN. No hay un firewall IPv4 documentado para banear la IP WAN de un atacante. Deshabilitar el virtual server de RDP cortaría también el acceso propio por `43389`.
+Se evaluó usar la API del Deco para reaccionar a un ataque. En el firmware, `black_list` bloquea MACs de clientes LAN. No hay un firewall IPv4 documentado para banear la IP WAN de un atacante. Deshabilitar el virtual server de RDP cortaría también el acceso propio por `PUERTO_WAN_RDP`.
 
-El directorio `deco-poc` del workspace anterior no era un PoC completo: clone del SDK `tplink-deco-api` 2.2.0, entorno virtual roto, sin scripts ni resultados guardados. La notebook de esa sesión no alcanzaba `192.168.68.1`.
+El directorio `deco-poc` del workspace anterior no era un PoC completo: clone del SDK `tplink-deco-api` 2.2.0, entorno virtual roto, sin scripts ni resultados guardados. La notebook de esa sesión no alcanzaba `IP_LAN`.
 
 Guardar la password del Deco en el server aumenta superficie y no aporta el ban.
 

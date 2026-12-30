@@ -5,13 +5,13 @@ Estado: pendiente. Completar en el server, con un acceso que no dependa de un ca
 | Dato | Valor |
 | --- | --- |
 | Hostname / OS | |
-| IP LAN del server | `192.168.68.105` (conocido; confirmar) |
+| IP LAN del server | `IP_SERVIDOR` (conocido; confirmar) |
 | Sitios IIS y bindings | |
 | Puertos en listen | |
-| Forwards Deco | `80`, `443`, `43389` → `3389` (app Deco, 2026-12-29; reconfirmar) |
+| Forwards Deco | `80`, `443`, `PUERTO_WAN_RDP` → `3389` (app Deco, 2026-12-29; reconfirmar) |
 | Forwards Huawei | |
 | Huawei en bridge | |
-| LAN Deco / LAN Huawei | `192.168.68.0/24` / `192.168.100.0/24` (citadas; confirmar) |
+| LAN Deco / LAN Huawei | `IP_LAN/24` / `IP_LAN/24` (citadas; confirmar) |
 | Eventos 4625 de muestra | |
 | IIS guarda `CF-Connecting-IP` | |
 | Modelo y firmware Deco | Deco X50 (citado; confirmar firmware) |

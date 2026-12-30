@@ -1,0 +1,8 @@
+.ha-deco-local https://github.com/GuillermoRivero/ha-deco-local.git bf97133c021a8cc90605abaa40f2205a12575a1e
+.juan https://github.com/juanpf-ha/deco-mcp-local.git fe16cbf07fbd8a275fc3a426268abf9d69017d15
+.nimdeco https://github.com/enthus1ast/nimdeco.git 34373d5d27893806dec30d44e9dd49c1d71cd56c
+.oscnord https://github.com/oscnord/deco-mcp.git f9f01fe0964598bded71ef6ccc5751cd6536bbc1
+.pydeco https://github.com/mthsg/pydeco.git 1e187b68befbc0dfc8f30b19fa5e229cc91388f9
+.source https://github.com/roquerodrigo/tplink-deco-api.git 54bcb588970e77bf2d8da6f0f142eb7158e09657
+.tmp-source https://github.com/Zoogara/deco-network-optimize.git af0323970837330144b4a0ecb3e45987987ec221
+.vlan https://github.com/Mewski/deco-vlan.git b343c6f68cbe692b6a165c6db3a164daf2d3b5d9

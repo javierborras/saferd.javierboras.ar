@@ -1,0 +1,9 @@
+**/bin/
+**/obj/
+*.pfx
+*.p12
+*.key
+*.status
+*.pin
+*.local.json
+artifacts/

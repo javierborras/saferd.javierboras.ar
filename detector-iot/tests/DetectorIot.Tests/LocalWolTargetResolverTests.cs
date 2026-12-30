@@ -6,7 +6,7 @@ namespace DetectorIot.Tests;
 public class LocalWolTargetResolverTests
 {
     [Theory]
-    [InlineData("192.168.68.105", "255.255.252.0", "192.168.71.255")]
+    [InlineData("192.168.68.42", "255.255.252.0", "192.168.71.255")]
     [InlineData("192.168.1.42", "255.255.255.0", "192.168.1.255")]
     [InlineData("10.20.30.40", "255.255.0.0", "10.20.255.255")]
     public void ComputeBroadcastAddress_ReturnsExpectedIpv4Broadcast(string ip, string mask, string expected)

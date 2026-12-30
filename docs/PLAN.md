@@ -6,6 +6,8 @@ Alcance: Windows con IIS y RDP, detrás de Huawei + TP-Link Deco.
 
 Este documento es la fuente de verdad del proyecto. El research previo del chat se usa como referencia, no como orden de implementación.
 
+Los dominios de ejemplo y los identificadores de red sustituyen datos locales. Consultar el inventario privado para operar. Ver también el [plan de consolidación](CONSOLIDACION.md).
+
 ## 1. Objetivo
 
 Bajar el riesgo real del server en este orden:
@@ -24,7 +26,7 @@ Un fail2ban en Windows frena fuerza bruta, escaneos y floods HTTP livianos. Un D
 | Orden | Acción | Por qué |
 | --- | --- | --- |
 | 1 | Sacar RDP de internet | Es el control que más reduce riesgo. Cambiar el puerto 3389 no alcanza. |
-| 2 | Encerrar 80/443 detrás de Cloudflare | `javierborras.ar` y `engram.javierborras.ar` ya resuelven a Cloudflare. Falta impedir el bypass al origen. |
+| 2 | Encerrar 80/443 detrás de Cloudflare | `example.org` y `sitio.example.org` ya resuelven a Cloudflare. Falta impedir el bypass al origen. |
 | 3 | Instalar CrowdSec + bouncer de Windows Firewall | Cubre RDP/SMB, IIS, parte el firewall de a 1000 IPs y aporta lista comunitaria. |
 | 4 | Dashboard propio, solo si hace falta | El research de AutoGuard ya es un producto. Como v1 retrasa el cierre de puertos. |
 
@@ -95,12 +97,12 @@ Estos datos salen de esta sesión y de memoria previa. No reemplazan el inventar
 
 | Hecho | Estado |
 | --- | --- |
-| Máquina de trabajo | Notebook `NBJaviGalaxy`, no el server. Sin IIS. |
-| LAN de esta sesión | Wi-Fi `192.168.1.20`. El server conocido es `192.168.68.105` y no respondió desde acá. |
-| DNS público | `javierborras.ar` y `engram.javierborras.ar` apuntan a IPs de Cloudflare. |
-| Origen web al chequear | `engram.javierborras.ar` devolvió 502 vía Cloudflare. El apex no contestó a tiempo. |
-| Deploy conocido | IIS `EngramSite` en `192.168.68.105`, binding interno 8085, publicado por Cloudflare. |
-| Redes citadas en el research | LAN Deco `192.168.68.0/24`, LAN Huawei `192.168.100.0/24`. Hay que confirmarlas en W0. |
+| Máquina de trabajo | Notebook `EQUIPO_LOCAL`, no el server. Sin IIS. |
+| LAN de esta sesión | Wi-Fi `IP_LAN`. El server conocido es `IP_SERVIDOR` y no respondió desde acá. |
+| DNS público | `example.org` y `sitio.example.org` apuntan a IPs de Cloudflare. |
+| Origen web al chequear | `sitio.example.org` devolvió 502 vía Cloudflare. El apex no contestó a tiempo. |
+| Deploy conocido | IIS `SITIO_IIS` en `IP_SERVIDOR`, binding interno reservado, publicado por Cloudflare. |
+| Redes citadas en el research | LAN Deco `IP_LAN/24`, LAN Huawei `IP_LAN/24`. Hay que confirmarlas en W0. |
 
 ## 5. Datos que faltan antes de implementar
 
@@ -126,7 +128,7 @@ No se cierra RDP hasta que el acceso alternativo funcione. No se toca el firewal
 1. Entrar al server por un canal que no dependa del cambio: consola, LAN o RDP actual.
 2. Anotar OS, sitios IIS, bindings, puertos en listen y reglas inbound Allow.
 3. En Deco y Huawei, listar cada port forward: puerto externo, IP interna, puerto interno.
-4. Confirmar si Huawei está en bridge o si hay doble NAT `192.168.100.0/24` → `192.168.68.0/24`.
+4. Confirmar si Huawei está en bridge o si hay doble NAT `IP_LAN/24` → `IP_LAN/24`.
 5. Sacar 5 eventos 4625 y ver si la IP de origen es pública real.
 6. Mirar un log IIS: ¿aparece `CF-Connecting-IP` o solo la IP de Cloudflare?
 7. Anotar modelo y firmware del Deco.
@@ -291,7 +293,7 @@ Por ahora no se toca router, Cloudflare ni VPN. El entregable es:
 - Ban automático en Windows Firewall según [ADR-001](adr/ADR-001-respuesta-ante-ataque.md).
 - Decisiones de fase, integración y borde en [`adr/`](adr/).
 
-Forwards vigentes en el Deco: `80`, `443` y RDP externo `43389` → `192.168.68.105:3389`.
+Forwards vigentes en el Deco: `80`, `443` y RDP externo `PUERTO_WAN_RDP` → `IP_SERVIDOR:3389`.
 
 ## 11. Siguiente paso
 
