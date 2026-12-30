@@ -1,25 +1,13 @@
 <Solution>
-  <Folder Name="/deco/">
-    <Project Path="deco/Deco.Check/Deco.Check.csproj" />
-    <Project Path="src/SafeRD.Infrastructure/Deco.Tmp/Deco.Tmp.csproj" />
-  </Folder>
-  <Folder Name="/detector-iot/" />
-  <Folder Name="/detector-iot/src/">
-    <Project Path="detector-iot/src/DetectorIot.CloudWatchdog/DetectorIot.CloudWatchdog.csproj" />
-    <Project Path="detector-iot/src/DetectorIot.Tray/DetectorIot.Tray.csproj" />
-  </Folder>
-  <Folder Name="/detector-iot/tests/">
-    <Project Path="detector-iot/tests/DetectorIot.Tests/DetectorIot.Tests.csproj" />
-  </Folder>
-  <Folder Name="/port-watch/" />
-  <Folder Name="/port-watch/src/">
-    <Project Path="src/SafeRD.Application/SafeRD.Application.csproj" />
-    <Project Path="src/SafeRD.Domain/SafeRD.Domain.csproj" />
-    <Project Path="src/SafeRD.Infrastructure/SafeRD.Infrastructure.csproj" />
-    <Project Path="port-watch/src/PortWatch.Setup/PortWatch.Setup.csproj" />
-  </Folder>
-  <Folder Name="/port-watch/tests/">
-    <Project Path="port-watch/tests/PortWatch.Tests/PortWatch.Tests.csproj" />
-  </Folder>
+  <Project Path="clients/DetectorIot.Tray/DetectorIot.Tray.csproj" />
+  <Project Path="src/SafeRD.Application/SafeRD.Application.csproj" />
+  <Project Path="src/SafeRD.Domain/SafeRD.Domain.csproj" />
   <Project Path="src/SafeRD.Host/SafeRD.Host.csproj" />
+  <Project Path="src/SafeRD.Infrastructure/Deco.Tmp/Deco.Tmp.csproj" />
+  <Project Path="src/SafeRD.Infrastructure/SafeRD.Infrastructure.csproj" />
+  <Project Path="tests/Deco.Check/Deco.Check.csproj" />
+  <Project Path="tests/DetectorIot.Tests/DetectorIot.Tests.csproj" />
+  <Project Path="tests/PortWatch.Tests/PortWatch.Tests.csproj" />
+  <Project Path="tools/DetectorIot.CloudWatchdog/DetectorIot.CloudWatchdog.csproj" />
+  <Project Path="tools/PortWatch.Setup/PortWatch.Setup.csproj" />
 </Solution>

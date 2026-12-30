@@ -3,7 +3,7 @@
   <PropertyGroup>
     <Description>Local TP-Link Deco X50 TMP port forwarding client for .NET</Description>
     <Version>0.1.0</Version>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageReadmeFile>Deco.md</PackageReadmeFile>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -11,11 +11,11 @@
 
   <ItemGroup>
     <ProjectReference Include="../../SafeRD.Application/SafeRD.Application.csproj" />
-    <None Include="../../../deco/THIRD-PARTY.txt" Pack="true" PackagePath="" />
-    <None Include="../../../deco/README.md" Pack="true" PackagePath="" />
+    <None Include="../../../docs/THIRD-PARTY.txt" Pack="true" PackagePath="" />
+    <None Include="../../../docs/Deco.md" Pack="true" PackagePath="" />
     <InternalsVisibleTo Include="Deco.Check" />
-    <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
-    <PackageReference Include="System.IO.Hashing" Version="10.0.16" />
+    <PackageReference Include="BouncyCastle.Cryptography" />
+    <PackageReference Include="System.IO.Hashing" />
   </ItemGroup>
 
 </Project>

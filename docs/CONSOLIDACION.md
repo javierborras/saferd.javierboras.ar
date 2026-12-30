@@ -1,6 +1,6 @@
 # Plan de consolidación de SafeRD
 
-Estado propuesto. La rama de integración conserva los procesos actuales. La arquitectura siguiente se implementará por etapas reversibles. El [plan de seguridad](PLAN.md) y los ADR vigentes siguen aplicando hasta documentar sus reemplazos.
+Plan original. Ver [validación](VALIDACION.md) para el estado actual. La rama de integración conserva los procesos actuales. La arquitectura siguiente se implementará por etapas reversibles. El [plan de seguridad](PLAN.md) y los ADR vigentes siguen aplicando hasta documentar sus reemplazos.
 
 ## Destino
 

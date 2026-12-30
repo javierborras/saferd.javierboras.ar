@@ -8,7 +8,7 @@
     <InternalsVisibleTo Include="Deco.Tmp" />
     <InternalsVisibleTo Include="Deco.Check" />
     <ProjectReference Include="../SafeRD.Domain/SafeRD.Domain.csproj" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
-    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options" />
   </ItemGroup>
 </Project>

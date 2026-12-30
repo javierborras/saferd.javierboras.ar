@@ -8,7 +8,7 @@
     <Compile Include="../../contracts/PortFeed.cs" Link="PortFeed.cs" />
     <ProjectReference Include="../SafeRD.Infrastructure/SafeRD.Infrastructure.csproj" />
     <ProjectReference Include="../SafeRD.Infrastructure/Deco.Tmp/Deco.Tmp.csproj" />
-    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" />
     <Content Update="appsettings.Local.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
     <Content Update="wwwroot\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

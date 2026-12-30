@@ -1,6 +1,5 @@
 # SafeRD
 
-Trabajar desde la raíz de este repo. Leer docs/HANDOFF.md y docs/PLAN.md. Para RDP consultar deco/README.md y research/deco/README.md.
-Ejecutar ./build-rdp.ps1 para compilar y probar sin el router. Port Watch y Detector IoT tienen suites independientes indicadas en README.md.
-Mantener el contrato compatible con .NET Framework 4 en shared/PortFeed.cs. No guardar credenciales, capturas, claves ni certificados en Git.
-Distinguir pruebas simuladas de despliegue. Mantener HTTP, HTTPS y RDP intactos durante pruebas temporales. La rotación real corta potencialmente el acceso remoto.
+Leer README.md, docs/ADR-005.md, docs/VALIDACION.md y docs/PLAN.md. Para NAT consultar docs/Deco.md y research/deco/README.md.
+Ejecutar ./ci.ps1 desde la raíz en Windows. Mantener contracts/PortFeed.cs compatible con clientes anteriores. Terminals compila en Framework 4.8.
+No guardar credenciales, capturas, claves ni certificados en Git. Mantener HTTP, HTTPS y RDP intactos durante pruebas temporales. La rotación real puede cortar el acceso remoto. Distinguir simulación de despliegue.

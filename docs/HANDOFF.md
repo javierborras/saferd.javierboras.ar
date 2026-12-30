@@ -1,3 +1,5 @@
+> Para rutas y comandos vigentes consultar [README](../README.md) y [ADR-005](ADR-005.md). Las referencias a servicios independientes son históricas.
+
 # Handoff para continuar en otra sesión
 
 ## Integración SafeRD

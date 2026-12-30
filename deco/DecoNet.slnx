@@ -1,5 +1,0 @@
-<Solution>
-  <Project Path="Deco.Check/Deco.Check.csproj" />
-  <Project Path="../src/SafeRD.Infrastructure/Deco.Tmp/Deco.Tmp.csproj" />
-  <Project Path="../src/SafeRD.Host/SafeRD.Host.csproj" />
-</Solution>

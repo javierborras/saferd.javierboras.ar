@@ -9,8 +9,8 @@ function Invoke-BuildStep($exe, [string[]]$options) {
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $msbuild = & $vswhere -version "[17,18)" -latest -products '*' -requires Microsoft.Component.MSBuild -find 'MSBuild\Current\Bin\MSBuild.exe' | Select-Object -First 1
 if (!$msbuild) { throw 'Instalar MSBuild de Visual Studio' }
-if (!$SkipBuild) { Invoke-BuildStep dotnet @('build','deco/DecoNet.slnx','-c','Release','-v:q') }
-Push-Location deco
+if (!$SkipBuild) { Invoke-BuildStep dotnet @('build','SafeRD.slnx','-c','Release','-v:q') }
+Push-Location tests
 try { Invoke-BuildStep dotnet @('run','--no-build','-c','Release','--project','Deco.Check') }
 finally { Pop-Location }
 $flags = @("/p:SolutionDir=$PSScriptRoot\clients\terminals\Source\","/p:RestoreRepositoryPath=$PSScriptRoot\clients\terminals\Source\packages",'/p:TargetFrameworkVersion=v4.8','/nologo','/v:q','/p:Configuration=Debug','/p:RestorePackagesConfig=true')
