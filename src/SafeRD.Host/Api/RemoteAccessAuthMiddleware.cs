@@ -5,10 +5,6 @@ using DetectorIot.Service.Domain.Abstractions;
 
 namespace DetectorIot.Service.Api;
 
-/// <summary>
-/// Protects /api/* when accessed remotely (e.g. via Cloudflare Tunnel or LAN IP) using a constant-time API token check,
-/// while allowing direct local loopback requests (127.0.0.1) from the Desktop Dashboard and Windows Tray Icon.
-/// </summary>
 public sealed class RemoteAccessAuthMiddleware
 {
     private readonly RequestDelegate _next;
@@ -34,12 +30,6 @@ public sealed class RemoteAccessAuthMiddleware
             return;
         }
 
-        if (IsDirectLocalRequest(context))
-        {
-            await _next(context);
-            return;
-        }
-
         var expectedToken = await _tokenProvider.GetOrCreateTokenAsync(context.RequestAborted);
         var providedToken = ExtractToken(context.Request);
 
@@ -51,19 +41,6 @@ public sealed class RemoteAccessAuthMiddleware
 
         context.Response.StatusCode = StatusCodes.Status401Unauthorized;
         await context.Response.WriteAsJsonAsync(new { error = "Token de acceso remoto inválido o faltante." });
-    }
-
-    private static bool IsDirectLocalRequest(HttpContext context)
-    {
-        if (context.Request.Headers.ContainsKey("Forwarded") ||
-            context.Request.Headers.ContainsKey("CF-Connecting-IP") ||
-            context.Request.Headers.ContainsKey("X-Forwarded-For"))
-        {
-            return false;
-        }
-
-        var remoteIp = context.Connection.RemoteIpAddress;
-        return remoteIp is not null && IPAddress.IsLoopback(remoteIp);
     }
 
     private static string? ExtractToken(HttpRequest request)
@@ -80,11 +57,6 @@ public sealed class RemoteAccessAuthMiddleware
             {
                 return raw["Bearer ".Length..].Trim();
             }
-        }
-
-        if (request.Query.TryGetValue("token", out var queryVal) && !string.IsNullOrWhiteSpace(queryVal))
-        {
-            return queryVal.ToString().Trim();
         }
 
         return null;

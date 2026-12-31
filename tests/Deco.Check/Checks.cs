@@ -35,6 +35,21 @@ static class Checks
     }
     public static async Task Run()
     {
+        var folder = Directory.CreateTempSubdirectory();
+        try
+        {
+            var marker = Path.Combine(folder.FullName, "pending");
+            var interruptedRouter = new Fake { Lost = true };
+            var rotation = new Rotation(interruptedRouter, "192.0.2.1", journal: new FileRotationJournal(marker));
+            await Fails(() => rotation.RefreshAsync(true, 49001));
+            var restarted = new Rotation(interruptedRouter, "192.0.2.1", journal: new FileRotationJournal(marker));
+            var active = await restarted.RefreshAsync();
+            Assert(restarted.Suspended);
+            await Fails(() => restarted.RefreshAsync(true, active));
+            Assert(interruptedRouter.Writes == 1);
+        }
+        finally { folder.Delete(true); }
+
         var calls = new List<ushort>();
         using var client = new NatClient("", "", "", "")
         {

@@ -218,6 +218,22 @@
   <div id="toast" class="toast"></div>
 
   <script>
+    const dashboardToken = new URLSearchParams(location.hash.slice(1)).get('token');
+    if (dashboardToken) {
+      sessionStorage.setItem('saferd.dashboard.token', dashboardToken);
+      history.replaceState(null, '', location.pathname);
+    }
+    function dashboardFetch(url, options = {}) {
+      const token = sessionStorage.getItem('saferd.dashboard.token') ||
+        window.prompt('Token de acceso SafeRD') || '';
+      if (token) sessionStorage.setItem('saferd.dashboard.token', token);
+      return fetch(url, { ...options, headers: { ...options.headers, 'X-Api-Token': token } })
+        .then(response => {
+          if (response.status === 401) sessionStorage.removeItem('saferd.dashboard.token');
+          return response;
+        });
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -245,7 +261,7 @@
 
     async function loadStatus() {
       try {
-        const res = await fetch('/api/status');
+        const res = await dashboardFetch('/api/status');
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const s = await res.json();
         render(s);
@@ -259,7 +275,7 @@
 
     async function loadPorts() {
       try {
-        const res = await fetch('/api/ports');
+        const res = await dashboardFetch('/api/ports');
         if (!res.ok) throw new Error('HTTP ' + res.status);
         renderPorts(await res.json());
       } catch (e) {
@@ -438,7 +454,7 @@
 
     async function triggerScan() {
       showToast('Ejecutando escaneo LAN...');
-      const res = await fetch('/api/scan', { method: 'POST' });
+      const res = await dashboardFetch('/api/scan', { method: 'POST' });
       const data = await res.json();
       showToast(`Escaneo listo: ${data.totalDiscovered} detectados (${data.activeCanaries} activos).`);
       loadStatus();
@@ -446,14 +462,14 @@
 
     async function triggerCheck() {
       showToast('Ejecutando chequeo en cascada...');
-      const res = await fetch('/api/check', { method: 'POST' });
+      const res = await dashboardFetch('/api/check', { method: 'POST' });
       const data = await res.json();
       showToast(`Chequeo: ${data.currentState} (${data.probesExecuted} probes ejecutados).`);
       loadStatus();
     }
 
     async function setStatus(encodedId, status) {
-      await fetch(`/api/devices/${encodedId}/status`, {
+      await dashboardFetch(`/api/devices/${encodedId}/status`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status, reason: status === 'Excluded' ? 'Excluido desde Dashboard' : null })
@@ -463,7 +479,7 @@
     }
 
     async function ackOutageDesktop() {
-      await fetch('/api/outage/ack', {
+      await dashboardFetch('/api/outage/ack', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ source: 'Dashboard PC' })
@@ -474,7 +490,7 @@
 
     async function sendTest() {
       showToast('Enviando correo SMTP de prueba...');
-      await fetch('/api/notifications/test', { method: 'POST' });
+      await dashboardFetch('/api/notifications/test', { method: 'POST' });
       showToast('Correo de prueba enviado. Revisá tu casilla.');
       loadStatus();
     }
@@ -482,7 +498,7 @@
     async function sendTestPush() {
       showToast('Enviando notificación Push de prueba...');
       try {
-        const res = await fetch('/api/notifications/test-push', { method: 'POST' });
+        const res = await dashboardFetch('/api/notifications/test-push', { method: 'POST' });
         let data = {};
         try { data = await res.json(); } catch {}
         if (!res.ok || data.sent === false) {
@@ -497,14 +513,14 @@
 
     async function sendDaily() {
       showToast('Enviando reporte diario ahora...');
-      await fetch('/api/notifications/daily', { method: 'POST' });
+      await dashboardFetch('/api/notifications/daily', { method: 'POST' });
       showToast('Reporte diario enviado.');
       loadStatus();
     }
 
     async function copyMobileLink() {
       try {
-        const res = await fetch('/api/mobile/pairing');
+        const res = await dashboardFetch('/api/mobile/pairing');
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         const url = data.mobileUrl || `${location.origin}/mobile.html#token=${encodeURIComponent(data.apiToken)}`;

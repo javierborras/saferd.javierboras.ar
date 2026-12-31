@@ -23,11 +23,13 @@ internal sealed class ServiceStatusClient : IDisposable
     public ServiceStatusClient(string baseUrl)
     {
         BaseUrl = baseUrl.TrimEnd('/');
-        _httpClient = new HttpClient
+        _httpClient = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
         {
             BaseAddress = new Uri(BaseUrl),
             Timeout = TimeSpan.FromSeconds(15)
         };
+        var token = Environment.GetEnvironmentVariable("SafeRD_ApiToken");
+        if (!string.IsNullOrWhiteSpace(token)) _httpClient.DefaultRequestHeaders.Add("X-Api-Token", token);
     }
 
     public async Task<TrayHealthDto?> GetStatusAsync(CancellationToken cancellationToken)

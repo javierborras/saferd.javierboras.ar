@@ -12,6 +12,7 @@
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
+    <Compile Include="../../tools/PortWatch.Setup/PublicationSwap.cs" Link="PublicationSwap.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/SafeRD.Infrastructure/SafeRD.Infrastructure.csproj" />

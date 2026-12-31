@@ -21,6 +21,7 @@ $settings = @{
     BindAddress=$BindAddress
     IntervalMinutes=$IntervalMinutes
     EnableRotation=$EnableRotation.IsPresent
+    RotationJournalPath=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot "../local/rotation.pending"))
     Simulation=$Simulation.IsPresent
     ASPNETCORE_ENVIRONMENT='Production'
     DOTNET_ENVIRONMENT='Production'

@@ -294,7 +294,7 @@ public sealed class CascadeCheckService : ICascadeCheckService
             EmailAlertCount = emailAlertCount,
             LastRecoveryUtc = lastRecoveryUtc
         };
-        await _stateRepository.SaveAsync(updatedPersisted, cancellationToken);
+        await _stateRepository.SaveAsync(persisted, updatedPersisted, cancellationToken);
 
         var severity = transition.NextState switch
         {

@@ -221,7 +221,7 @@ public sealed class CloudHeartbeatService : ICloudHeartbeatService
             OutageAcknowledgedBy = source
         };
 
-        await _stateRepository.SaveAsync(updated, cancellationToken);
+        await _stateRepository.SaveAsync(state, updated, cancellationToken);
         await _eventRepository.AppendAsync(
             "OUTAGE_ACKNOWLEDGED",
             "Info",

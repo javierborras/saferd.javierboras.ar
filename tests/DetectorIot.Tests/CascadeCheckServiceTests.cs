@@ -27,7 +27,7 @@ public sealed class CascadeCheckServiceTests
     {
         public PersistedMonitorState Current { get; set; } = new(MonitorState.Online, null, null, null, null, null);
         public Task<PersistedMonitorState> GetAsync(CancellationToken ct) => Task.FromResult(Current);
-        public Task SaveAsync(PersistedMonitorState state, CancellationToken ct) { Current = state; return Task.CompletedTask; }
+        public Task SaveAsync(PersistedMonitorState expected, PersistedMonitorState state, CancellationToken ct) { Current = state; return Task.CompletedTask; }
     }
 
     private sealed class InMemoryEventRepo : IEventRepository

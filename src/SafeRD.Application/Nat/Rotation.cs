@@ -4,7 +4,7 @@ namespace Deco.Tmp;
 
 /// <summary>Serializes all changes and publishes only a verified mapping.</summary>
 public sealed class Rotation(INatClient nat, string destination, string name = "RDP", int low = 49152, int high = 65535,
-    TimeProvider? clock = null, Func<int, int>? chooseIndex = null)
+    TimeProvider? clock = null, Func<int, int>? chooseIndex = null, IRotationJournal? journal = null)
 {
     private sealed class StaleRequestException : InvalidOperationException { }
     readonly SemaphoreSlim gate = new(1);
@@ -13,7 +13,8 @@ public sealed class Rotation(INatClient nat, string destination, string name = "
     public int Current => Volatile.Read(ref port);
     private long verifiedMilliseconds;
     public DateTimeOffset VerifiedAt => DateTimeOffset.FromUnixTimeMilliseconds(Interlocked.Read(ref verifiedMilliseconds));
-    public bool Suspended { get; private set; }
+    private bool suspended;
+    public bool Suspended => suspended || journal?.IsPending == true;
     public string? LastError { get; private set; }
     NatRule Select(IReadOnlyList<NatRule> rules)
     {
@@ -42,6 +43,7 @@ public sealed class Rotation(INatClient nat, string destination, string name = "
                 if (Suspended || low < 1024 || high > 65535 || low > high)
                     throw new InvalidOperationException("Rotación suspendida, configuración inválida o puerto desactualizado");
                 var next = PortSelection.Choose(low, high, before.Select(x => x.ExternalPort), chooseIndex ?? RandomNumberGenerator.GetInt32);
+                journal?.Begin();
                 sent = true;
                 await nat.UpdateAsync(target with { ExternalPort = next.ToString() }, ct);
                 var after = await nat.ListAsync(ct);
@@ -50,6 +52,7 @@ public sealed class Rotation(INatClient nat, string destination, string name = "
                    changed.ServiceType != target.ServiceType || before.Count != after.Count ||
                    before.Where(x => x.Id != target.Id).Any(old => !after.Any(old.SameAs)))
                     throw new InvalidDataException("Verificación de la tabla fallida");
+                journal?.Complete();
                 active = next;
             }
             Interlocked.Exchange(ref verifiedMilliseconds, (clock ?? TimeProvider.System).GetUtcNow().ToUnixTimeMilliseconds());
@@ -59,7 +62,7 @@ public sealed class Rotation(INatClient nat, string destination, string name = "
         }
         catch (Exception ex)
         {
-            if (sent) Suspended = true;
+            if (sent) suspended = true;
             if (sent || ex is not StaleRequestException) Volatile.Write(ref port, 0);
             LastError = ex.GetType().Name;
             throw;

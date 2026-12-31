@@ -202,7 +202,7 @@ public sealed class OutageMonitorCoordinator : IOutageMonitorCoordinator
             OutageAcknowledgedBy = cleanSource
         };
 
-        await _stateRepository.SaveAsync(updated, cancellationToken);
+        await _stateRepository.SaveAsync(state, updated, cancellationToken);
         await _eventRepository.AppendAsync(
             "OUTAGE_ACKNOWLEDGED",
             "Info",

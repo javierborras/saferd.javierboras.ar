@@ -7,7 +7,7 @@ internal static class DetectorIotProbe
         try
         {
             using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(4) };
-            using var response = await client.GetAsync("http://127.0.0.1:5055/api/status", cancellationToken);
+            using var response = await client.GetAsync("http://127.0.0.1:5055/healthz", cancellationToken);
             return response.IsSuccessStatusCode;
         }
         catch
@@ -21,7 +21,7 @@ internal static class DetectorIotProbe
         try
         {
             using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(4) };
-            using var response = await client.GetAsync("http://127.0.0.1:5056/api/status", cancellationToken);
+            using var response = await client.GetAsync("http://127.0.0.1:5056/healthz", cancellationToken);
             return response.IsSuccessStatusCode;
         }
         catch

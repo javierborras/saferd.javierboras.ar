@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.Data.Sqlite;
 using DetectorIot.Service.Domain.Abstractions;
 using DetectorIot.Service.Domain.Models;
 
@@ -16,7 +17,13 @@ public sealed class SqliteStateRepository : IStateRepository
     public async Task<PersistedMonitorState> GetAsync(CancellationToken cancellationToken)
     {
         await using var conn = await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
+        return await ReadAsync(conn, null, cancellationToken);
+    }
+
+    private static async Task<PersistedMonitorState> ReadAsync(SqliteConnection conn, SqliteTransaction? transaction, CancellationToken cancellationToken)
+    {
         await using var cmd = conn.CreateCommand();
+        cmd.Transaction = transaction;
         cmd.CommandText = """
             SELECT state, outage_started_utc, last_scan_utc, last_check_utc, last_daily_report_utc, last_check_summary, previous_power_scheme_guid,
                    outage_acknowledged_utc, outage_acknowledged_by, last_push_alert_utc, last_email_alert_utc, push_alert_count, email_alert_count, last_recovery_utc
@@ -46,10 +53,14 @@ public sealed class SqliteStateRepository : IStateRepository
             r.IsDBNull(13) ? null : DateTimeOffset.Parse(r.GetString(13), CultureInfo.InvariantCulture));
     }
 
-    public async Task SaveAsync(PersistedMonitorState state, CancellationToken cancellationToken)
+    public async Task SaveAsync(PersistedMonitorState expected, PersistedMonitorState state, CancellationToken cancellationToken)
     {
         await using var conn = await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
+        await using var transaction = conn.BeginTransaction(deferred: false);
+        if (await ReadAsync(conn, transaction, cancellationToken) != expected)
+            throw new InvalidOperationException("El estado cambió durante la operación. Volvé a consultar.");
         await using var cmd = conn.CreateCommand();
+        cmd.Transaction = transaction;
         cmd.CommandText = """
             UPDATE monitor_state SET
                 state = $state,
@@ -84,5 +95,6 @@ public sealed class SqliteStateRepository : IStateRepository
         cmd.Parameters.AddWithValue("$lastRecovery", state.LastRecoveryUtc?.ToString("O", CultureInfo.InvariantCulture) ?? (object)DBNull.Value);
 
         await cmd.ExecuteNonQueryAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
     }
 }

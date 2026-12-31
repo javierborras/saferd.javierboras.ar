@@ -111,7 +111,7 @@ public sealed class DiscoveryService : IDiscoveryService
         var excludedCount = updatedAll.Count(d => d.Status == CanaryStatus.Excluded);
 
         var nextState = currentState with { LastScanUtc = now };
-        await _stateRepository.SaveAsync(nextState, cancellationToken);
+        await _stateRepository.SaveAsync(currentState, nextState, cancellationToken);
 
         var summaryMsg = $"Escaneo LAN ({subnet}) completado en {sw.ElapsedMilliseconds}ms: {hosts.Count} detectados, {activeCount} canarios activos, {excludedCount} excluidos.";
         await _eventRepository.AppendAsync("LAN_SCAN", "Info", summaryMsg, null, now, cancellationToken);

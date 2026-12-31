@@ -7,6 +7,32 @@ using PortWatch.Infrastructure.Persistence;
 public class StorageTests
 {
     [Fact]
+    public async Task RejectsAnOverlappingWriteWithoutLosingTheFirstChange()
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var factory = new SqliteConnectionFactory(Options.Create(
+                new MonitorOptions { DatabasePath = Path.Combine(dir.FullName, "state.db") }));
+            await new SqliteDatabaseInitializer(factory).InitializeAsync(default);
+            var first = new SqliteStateRepository(factory);
+            var second = new SqliteStateRepository(factory);
+            var baseline = await first.GetAsync(default);
+            var stale = await second.GetAsync(default);
+            var updated = baseline with { OutageAcknowledgedUtc = DateTimeOffset.UtcNow };
+            await first.SaveAsync(baseline, updated, default);
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => second.SaveAsync(stale, stale with { LastScanUtc = DateTimeOffset.UtcNow }, default));
+            Assert.Equal(updated, await second.GetAsync(default));
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+            dir.Delete(true);
+        }
+    }
+
+    [Fact]
     public async Task BothSchemasCanBeReopenedAndRestoredIndependently()
     {
         var dir = Directory.CreateTempSubdirectory();

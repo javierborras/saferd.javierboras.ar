@@ -7,6 +7,12 @@ internal sealed class WindowsServiceInstaller
 {
     public const string ServiceName = "SafeRD";
 
+    public (bool Exists, bool Running) GetStatus()
+    {
+        using var controller = TryGetController();
+        return (controller is not null, controller?.Status is ServiceControllerStatus.Running or ServiceControllerStatus.StartPending);
+    }
+
     public void StopIfRunning()
     {
         using var controller = TryGetController();

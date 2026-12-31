@@ -107,7 +107,7 @@ public sealed class DailyHealthReportService : IDailyHealthReportService
                 utcNow),
             cancellationToken);
 
-        await _stateRepository.SaveAsync(state with { LastDailyReportUtc = utcNow }, cancellationToken);
+        await _stateRepository.SaveAsync(state, state with { LastDailyReportUtc = utcNow }, cancellationToken);
         await _eventRepository.AppendAsync("DAILY_REPORT", "Info", $"Reporte diario enviado ({statusLabel}).", null, utcNow, cancellationToken);
         _logger.LogInformation("Reporte diario de salud enviado.");
         return true;

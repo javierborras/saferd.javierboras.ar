@@ -20,5 +20,5 @@ public interface IEventRepository
 public interface IStateRepository
 {
     Task<PersistedMonitorState> GetAsync(CancellationToken cancellationToken);
-    Task SaveAsync(PersistedMonitorState state, CancellationToken cancellationToken);
+    Task SaveAsync(PersistedMonitorState expected, PersistedMonitorState state, CancellationToken cancellationToken);
 }

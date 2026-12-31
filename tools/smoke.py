@@ -12,10 +12,13 @@ def check(host, tmp, *, legacy=False):
     ui, ports = [f'http://127.0.0.1:{s.getsockname()[1]}' for s in (a,b)]
     a.close()
     b.close()
+    token = 'synthetic-smoke-credential'
     args = ['dotnet',str(host),'--offline=true',f'--Monitor:ListenUrl={ui}',f'--PortWatch:ListenUrl={ports}',
-            f'--Monitor:DatabasePath={tmp}/ui.db',f'--PortWatch:DatabasePath={tmp}/ports.db']
+            f'--Monitor:RemoteApiToken={token}',f'--Monitor:DatabasePath={tmp}/ui.db',f'--PortWatch:DatabasePath={tmp}/ports.db']
     proc = subprocess.Popen(args,cwd=tmp)
     def get(url):
+        if isinstance(url, str):
+            url = Request(url, headers={'X-Api-Token': token})
         with client.open(url,timeout=3) as response:
             return response.read()
     try:
@@ -31,9 +34,14 @@ def check(host, tmp, *, legacy=False):
         assert json.loads(get(ui+'/api/status'))
         public_key = json.loads(get(ui+'/api/push/public-key'))['publicKey']
         assert public_key
-        for url, status in [] if legacy else [(ports+'/api/bans',403),(ui+'/api/status',401)]:
+        for url, status, headers in [] if legacy else [
+            (ports+'/api/bans', 403, {'X-Forwarded-For': '192.0.2.2'}),
+            (ui+'/api/status', 401, {}),
+            (ports+'/api/status', 401, {}),
+            (ui+'/api/status?token='+token, 401, {}),
+        ]:
             try:
-                get(Request(url, headers={'X-Forwarded-For':'192.0.2.2'}))
+                get(Request(url, headers=headers))
                 raise AssertionError('forwarded request accepted')
             except HTTPError as error:
                 assert error.code == status

@@ -13,7 +13,7 @@ public sealed class RemoteAccessAuthMiddlewareTests
     }
 
     [Fact]
-    public async Task DirectLoopbackRequest_IsAllowedWithoutToken()
+    public async Task DirectLoopbackRequest_RequiresToken()
     {
         var called = false;
         var mw = new RemoteAccessAuthMiddleware(_ => { called = true; return Task.CompletedTask; }, new FixedTokenProvider("secret-123"));
@@ -23,8 +23,8 @@ public sealed class RemoteAccessAuthMiddlewareTests
 
         await mw.InvokeAsync(ctx);
 
-        Assert.True(called);
-        Assert.Equal(200, ctx.Response.StatusCode);
+        Assert.False(called);
+        Assert.Equal(401, ctx.Response.StatusCode);
     }
 
     [Fact]

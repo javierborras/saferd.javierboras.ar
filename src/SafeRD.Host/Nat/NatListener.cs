@@ -46,7 +46,8 @@ internal sealed class NatListener(ILogger<NatListener> logger) : BackgroundServi
         if (minutes < 5 || minutes > 525600) throw new InvalidOperationException("Intervalo entre 5 y 525600 minutos");
         var destination = demo ? "192.0.2.1" : Required("RdpLanIp");
         using var real = demo ? null : new NatClient(Required("Router"), Fingerprint("DecoSha256"), Required("DecoEmail"), Required("DecoPassword"));
-        var rotation = new Rotation((INatClient?)real ?? new Simulation(destination), destination, config["RuleName"] ?? "RDP", config.GetValue("Low", 49152), config.GetValue("High", 65535));
+        var journal = enabled && !demo ? new FileRotationJournal(Path.GetFullPath(Required("RotationJournalPath"))) : null;
+        var rotation = new Rotation((INatClient?)real ?? new Simulation(destination), destination, config["RuleName"] ?? "RDP", config.GetValue("Low", 49152), config.GetValue("High", 65535), journal: journal);
         await using var app = builder.Build();
         app.Use(async (ctx, next) =>
         {

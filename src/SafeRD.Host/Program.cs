@@ -143,7 +143,12 @@ app.Use(async (context, next) =>
 app.MapWhen(ctx => ctx.Connection.LocalPort == ports, branch =>
 {
     branch.UseRouting();
-    branch.UseEndpoints(routes => routes.MapPorts());
+    branch.UseMiddleware<RemoteAccessAuthMiddleware>();
+    branch.UseEndpoints(routes =>
+    {
+        routes.MapPorts();
+        routes.MapGet("/healthz", () => Results.NoContent());
+    });
 });
 app.UseRouting();
 app.UseDefaultFiles();
@@ -166,5 +171,6 @@ app.UseStaticFiles(new StaticFileOptions
 
 app.UseMiddleware<RemoteAccessAuthMiddleware>();
 app.MapDashboardEndpoints();
+app.MapGet("/healthz", () => Results.NoContent());
 
 app.Run();
