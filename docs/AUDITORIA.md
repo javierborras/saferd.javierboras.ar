@@ -32,9 +32,9 @@ Base 926f0aa. Revisión estática de arquitectura, API, persistencia, despliegue
 
 Validación aislada de estos cambios: 48 pruebas .NET, simulación Deco/mTLS, smoke HTTP con CSP, 20 pruebas de Android con APK debug y carga de 30 tipos del plugin RDP bajo CLR 4. Persiste una advertencia de código heredado del plugin. No se instaló el servicio ni se conectó un cliente ActiveX a una sesión remota.
 
-## Pendiente de limpieza
+## Limpieza de respaldos e investigación
 
-Inventariar originales.zip, local/pre-consolidation, capturas locales y research/deco. Identificar qué puede regenerarse, qué documentación conserva valor y qué capturas contienen datos sensibles. Verificar hash y restauración de los respaldos a conservar. Documentar rutas, retención y procedimiento de recuperación antes de retirar duplicados o archivar scripts sustituidos. Mantener los datos sensibles fuera de Git.
+Inventario, verificación de restauración, duplicados retirados y política de retención en [RESPALDOS.md](RESPALDOS.md).
 
 ## Arquitectura, SOLID y Clean Code
 
