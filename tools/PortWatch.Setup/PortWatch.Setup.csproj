@@ -9,4 +9,5 @@
   <ItemGroup>
     <PackageReference Include="System.ServiceProcess.ServiceController" />
   </ItemGroup>
+  <ItemGroup><Compile Include="../../contracts/ProcessExecution.cs" Link="ProcessExecution.cs" /></ItemGroup>
 </Project>

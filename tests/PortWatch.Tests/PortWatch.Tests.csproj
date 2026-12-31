@@ -18,4 +18,5 @@
     <ProjectReference Include="../../src/SafeRD.Infrastructure/SafeRD.Infrastructure.csproj" />
     <ProjectReference Include="../../src/SafeRD.Domain/SafeRD.Domain.csproj" />
   </ItemGroup>
+  <ItemGroup><Compile Include="../../contracts/ProcessExecution.cs" Link="ProcessExecution.cs" /></ItemGroup>
 </Project>

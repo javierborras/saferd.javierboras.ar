@@ -10,6 +10,7 @@
   <link rel="icon" href="/icon-192.png" />
   <title>Detector IoT</title>
   <style>
+    .event-row { flex-direction: column; align-items: flex-start; gap: 3px; }
     :root {
       --bg: #0b1120;
       --card: #111827;
@@ -102,14 +103,14 @@
 <body>
   <div class="topbar">
     <h1>⚡ Detector IoT</h1>
-    <button class="icon-btn" onclick="loadStatus()">Actualizar</button>
+    <button class="icon-btn" data-action="loadStatus">Actualizar</button>
   </div>
 
   <div id="authCard" class="card auth-box hidden">
     <div class="card-title">🔐 Acceso Remoto</div>
     <p style="font-size:0.84rem;color:var(--muted)">Pegá el Token de acceso que aparece en el Dashboard local de tu PC.</p>
     <input id="tokenInput" type="password" placeholder="Token de acceso..." />
-    <button class="btn primary" onclick="saveToken()">Guardar y Conectar</button>
+    <button class="btn primary" data-action="saveToken">Guardar y Conectar</button>
   </div>
 
   <div id="appContent">
@@ -132,18 +133,18 @@
       <div id="ackDesc" style="font-size:0.84rem;color:#fecaca;margin-bottom:10px;">
         Recibirás Push cada 2 min y Email cada 7 min hasta que confirmes o vuelva la luz.
       </div>
-      <button id="btnAck" class="btn" style="background:#f59e0b;border-color:#f59e0b;color:#111827;" onclick="ackOutage()">
+      <button id="btnAck" class="btn" style="background:#f59e0b;border-color:#f59e0b;color:#111827;" data-action="ackOutage">
         <span>🔕 ENTENDIDO — Silenciar alertas</span>
         <small>Seguirá avisando cuando vuelva la luz</small>
       </button>
     </div>
 
     <div class="action-grid">
-      <button id="btnCheck" class="btn primary" onclick="triggerCheck()">
+      <button id="btnCheck" class="btn primary" data-action="triggerCheck">
         <span>🔍 Verificar Luz</span>
         <small>Chequeo en cascada</small>
       </button>
-      <button id="btnScan" class="btn" onclick="triggerScan()">
+      <button id="btnScan" class="btn" data-action="triggerScan">
         <span>📡 Escanear LAN</span>
         <small>Descubrir IoT</small>
       </button>
@@ -156,10 +157,10 @@
       </div>
       <div id="pushInfo" style="font-size:0.82rem;color:var(--muted)">Recibí alertas instantáneas en tu celular ante cortes o recuperación de luz.</div>
       <div class="push-row" style="flex-wrap:wrap">
-        <button id="btnPushToggle" class="primary" onclick="enablePush()">Activar Push</button>
-        <button id="btnPushTest" onclick="sendTest()">Probar Push</button>
-        <button id="btnPushRebind" onclick="rebindPush()">🔄 Re-vincular</button>
-        <button id="btnLocalTest" onclick="testLocalNotification()">🔔 Test Local</button>
+        <button id="btnPushToggle" class="primary" data-action="enablePush">Activar Push</button>
+        <button id="btnPushTest" data-action="sendTest">Probar Push</button>
+        <button id="btnPushRebind" data-action="rebindPush">🔄 Re-vincular</button>
+        <button id="btnLocalTest" data-action="testLocalNotification">🔔 Test Local</button>
       </div>
     </div>
 
@@ -179,400 +180,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <script>
-    const TOKEN_KEY = 'detector_iot_api_token';
-
-    // Capture #token=XXXX from pairing link and clean URL
-    (function captureHashToken() {
-      const m = location.hash.match(/token=([^&]+)/);
-      if (m && m[1]) {
-        localStorage.setItem(TOKEN_KEY, decodeURIComponent(m[1]));
-        history.replaceState(null, '', location.pathname + location.search);
-      }
-    })();
-
-    function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
-
-    function saveToken() {
-      const val = document.getElementById('tokenInput').value.trim();
-      if (!val) return showToast('Ingresá un token válido.');
-      localStorage.setItem(TOKEN_KEY, val);
-      document.getElementById('authCard').classList.add('hidden');
-      document.getElementById('appContent').classList.remove('hidden');
-      loadStatus();
-      updatePushUi();
-    }
-
-    async function apiFetch(url, options = {}) {
-      const headers = Object.assign({}, options.headers || {});
-      const token = getToken();
-      if (token) headers['X-Api-Token'] = token;
-      const res = await fetch(url, Object.assign({}, options, { headers }));
-      if (res.status === 401) {
-        document.getElementById('authCard').classList.remove('hidden');
-        document.getElementById('appContent').classList.add('hidden');
-        throw new Error('Se requiere token de acceso remoto.');
-      }
-      if (!res.ok) {
-        let errMsg = 'HTTP ' + res.status;
-        try {
-          const errJson = await res.json();
-          if (errJson && errJson.error) errMsg = errJson.error;
-        } catch {}
-        throw new Error(errMsg);
-      }
-      return res.json();
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.style.display = 'block';
-      clearTimeout(window.__t);
-      window.__t = setTimeout(() => el.style.display = 'none', 4000);
-    }
-
-    function esc(s) {
-      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-    }
-
-    function fmtShort(iso) {
-      if (!iso) return '—';
-      const d = new Date(iso);
-      return d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-    }
-
-    async function loadStatus() {
-      try {
-        const s = await apiFetch('/api/status');
-        document.getElementById('authCard').classList.add('hidden');
-        document.getElementById('appContent').classList.remove('hidden');
-
-        const hero = document.getElementById('heroCard');
-        hero.className = 'hero ' + s.state;
-        document.getElementById('heroState').textContent = s.healthLabel;
-        document.getElementById('heroSub').textContent = s.lastCheckSummary || 'Monitoreo activo';
-        document.getElementById('pillCanaries').textContent = `Canarios: ${s.activeCanaries} (K=${s.effectiveThresholdK})`;
-        document.getElementById('pillPower').textContent = `PC: ${s.activePowerScheme || 'N/D'}`;
-        const cloudEl = document.getElementById('pillCloud');
-        if (s.cloudHeartbeatOk === true) cloudEl.textContent = '☁️ Cloud: Conectado';
-        else if (s.cloudHeartbeatOk === false) cloudEl.textContent = '☁️ Cloud: Sin conexión';
-        else cloudEl.textContent = '☁️ Cloud: Inactivo';
-        document.getElementById('pillLastCheck').textContent = `Último: ${fmtShort(s.lastCheckUtc)}`;
-        document.getElementById('kLabel').textContent = `Tope K = ${s.effectiveThresholdK}`;
-
-        const ackCard = document.getElementById('ackCard');
-        const btnAck = document.getElementById('btnAck');
-        const ackTitle = document.getElementById('ackTitle');
-        const ackBadge = document.getElementById('ackBadge');
-        const ackDesc = document.getElementById('ackDesc');
-        if (s.state === 'Outage' || s.state === 'Recovering') {
-          ackCard.classList.remove('hidden');
-          if (s.isOutageAcknowledged) {
-            ackCard.style.borderColor = 'rgba(16,185,129,0.5)';
-            ackCard.style.background = 'rgba(6,78,59,0.28)';
-            ackTitle.textContent = '✔ Corte confirmado';
-            ackBadge.textContent = 'Silenciado';
-            ackBadge.className = 'badge up';
-            ackDesc.style.color = '#d1fae5';
-            ackDesc.textContent = `Alertas silenciadas por ${s.outageAcknowledgedBy || 'vos'} (${fmtShort(s.outageAcknowledgedUtc)}). Te avisaremos al volver la luz.`;
-            btnAck.classList.add('hidden');
-          } else {
-            ackCard.style.borderColor = 'rgba(239,68,68,0.6)';
-            ackCard.style.background = 'rgba(127,29,29,0.28)';
-            ackTitle.textContent = '⚠️ Corte de luz activo';
-            ackBadge.textContent = `Push #${s.pushAlertCount || 1} · Mail #${s.emailAlertCount || 1}`;
-            ackBadge.className = 'badge down';
-            ackDesc.style.color = '#fecaca';
-            ackDesc.textContent = 'Recibirás Push cada 2 min y Email cada 7 min hasta que confirmes o vuelva la luz.';
-            btnAck.classList.remove('hidden');
-          }
-        } else {
-          ackCard.classList.add('hidden');
-        }
-
-        document.getElementById('btnCheck').disabled = s.isChecking;
-        document.getElementById('btnScan').disabled = s.isScanning;
-
-        const cList = document.getElementById('canariesList');
-        if (!s.priorityQueue || s.priorityQueue.length === 0) {
-          cList.innerHTML = '<div class="mono">Sin canarios activos. Tocá "Escanear LAN".</div>';
-        } else {
-          cList.innerHTML = s.priorityQueue.slice(0, 6).map((d, i) => `
-            <div class="list-item">
-              <div>
-                <div><strong>#${i + 1}</strong> ${esc(d.ipAddress)} ${d.hostname ? `· ${esc(d.hostname)}` : ''}</div>
-                <div class="mono">Score ${Math.round(d.reliabilityScore)}% · Uptime ${d.uptimePercent}%</div>
-              </div>
-              <span class="badge ${d.lastProbeUp ? 'up' : 'down'}">${d.lastProbeUp ? 'UP' : 'DOWN'}</span>
-            </div>
-          `).join('');
-        }
-
-        const eList = document.getElementById('eventsList');
-        if (!s.recentEvents || s.recentEvents.length === 0) {
-          eList.innerHTML = '<div class="mono">Sin eventos aún.</div>';
-        } else {
-          eList.innerHTML = s.recentEvents.slice(0, 8).map(e => `
-            <div class="list-item" style="flex-direction:column;align-items:flex-start;gap:3px">
-              <div style="display:flex;justify-content:space-between;width:100%">
-                <strong>${esc(e.eventType)}</strong>
-                <span class="mono">${fmtShort(e.timestampUtc)}</span>
-              </div>
-              <div style="font-size:0.8rem;color:#d1d5db">${esc(e.message)}</div>
-            </div>
-          `).join('');
-        }
-      } catch (e) {
-        if (!e.message.includes('token')) showToast(e.message);
-      }
-    }
-
-    async function triggerCheck() {
-      showToast('Verificando energía en tu casa...');
-      try {
-        const r = await apiFetch('/api/check', { method: 'POST' });
-        showToast(`Resultado: ${r.currentState} (${r.probesExecuted} canario/s consultado/s).`);
-        loadStatus();
-      } catch (e) { showToast('Error: ' + e.message); }
-    }
-
-    async function triggerScan() {
-      showToast('Escaneando red LAN...');
-      try {
-        const r = await apiFetch('/api/scan', { method: 'POST' });
-        showToast(`Escaneo listo: ${r.totalDiscovered} equipos (${r.activeCanaries} activos).`);
-        loadStatus();
-      } catch (e) { showToast('Error: ' + e.message); }
-    }
-
-    async function ackOutage(source = 'App Móvil') {
-      try {
-        await apiFetch('/api/outage/ack', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ source })
-        });
-        showToast('Alertas silenciadas. Te avisaremos cuando vuelva la luz.');
-        loadStatus();
-      } catch (e) {
-        showToast('Error confirmando corte: ' + e.message);
-      }
-    }
-
-    async function sendTest() {
-      showToast('Enviando notificación Push de alta prioridad...');
-      try {
-        const r = await apiFetch('/api/notifications/test-push', { method: 'POST' });
-        showToast(`¡Push enviado a ${r.devices} dispositivo(s)! Si no suena en 5s, tocá "🔄 Re-vincular".`);
-      } catch (e) { showToast('Error: ' + e.message); }
-    }
-
-    function urlBase64ToUint8Array(base64String) {
-      const padding = '='.repeat((4 - base64String.length % 4) % 4);
-      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-      const raw = atob(base64);
-      const arr = new Uint8Array(raw.length);
-      for (let i = 0; i < raw.length; ++i) arr[i] = raw.charCodeAt(i);
-      return arr;
-    }
-
-    async function updatePushUi() {
-      const badge = document.getElementById('pushBadge');
-      const btn = document.getElementById('btnPushToggle');
-      const info = document.getElementById('pushInfo');
-
-      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-        badge.textContent = 'No soportado';
-        badge.className = 'badge down';
-        btn.disabled = true;
-        info.textContent = 'Web Push requiere abrir la app por HTTPS (Cloudflare Tunnel) en Chrome Android.';
-        return;
-      }
-
-      try {
-        const reg = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' });
-        reg.update().catch(() => {});
-
-        if ('Notification' in window && Notification.permission === 'denied') {
-          badge.textContent = 'Bloqueadas';
-          badge.className = 'badge down';
-          btn.textContent = 'Activar Push';
-          btn.className = '';
-          btn.disabled = true;
-          info.textContent = 'Notificaciones bloqueadas en Android/Chrome. Entrá a Ajustes del sitio → Notificaciones → Permitir para iot.javierborras.ar.';
-          return;
-        }
-
-        const sub = await reg.pushManager.getSubscription();
-        if (sub && ('Notification' in window ? Notification.permission === 'granted' : true)) {
-          badge.textContent = 'Activas';
-          badge.className = 'badge up';
-          btn.textContent = 'Desactivar Push';
-          btn.className = '';
-          btn.disabled = false;
-          btn.onclick = disablePush;
-          const tail = sub.endpoint ? sub.endpoint.slice(-8) : 'N/D';
-          info.textContent = `Permiso: ${'Notification' in window ? Notification.permission : 'ok'} · Token activo: …${tail}`;
-          if (!window.__pushSyncedThisLoad) {
-            window.__pushSyncedThisLoad = true;
-            const json = sub.toJSON();
-            if (json && json.endpoint && json.keys) {
-              apiFetch('/api/push/subscribe', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  endpoint: json.endpoint,
-                  p256dh: json.keys.p256dh,
-                  auth: json.keys.auth,
-                  deviceLabel: navigator.userAgent.includes('Android') ? 'Android PWA' : 'Navegador'
-                })
-              }).catch(() => {});
-            }
-          }
-        } else {
-          badge.textContent = 'Desactivadas';
-          badge.className = 'badge warn';
-          btn.textContent = 'Activar Push';
-          btn.className = 'primary';
-          btn.disabled = false;
-          btn.onclick = enablePush;
-        }
-      } catch (e) {
-        badge.textContent = 'Requiere HTTPS';
-        badge.className = 'badge warn';
-      }
-    }
-
-    async function rebindPush() {
-      try {
-        const perm = await Notification.requestPermission();
-        if (perm !== 'granted') {
-          showToast('Permiso de notificaciones denegado.');
-          updatePushUi();
-          return;
-        }
-        showToast('Generando nuevo token Push...');
-        const reg = await navigator.serviceWorker.ready;
-        const oldSub = await reg.pushManager.getSubscription();
-        if (oldSub) {
-          await apiFetch('/api/push/unsubscribe', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ endpoint: oldSub.endpoint })
-          }).catch(() => {});
-          await oldSub.unsubscribe().catch(() => {});
-        }
-        const { publicKey } = await apiFetch('/api/push/public-key');
-        const newSub = await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(publicKey)
-        });
-        const json = newSub.toJSON();
-        await apiFetch('/api/push/subscribe', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            endpoint: json.endpoint,
-            p256dh: json.keys.p256dh,
-            auth: json.keys.auth,
-            deviceLabel: navigator.userAgent.includes('Android') ? 'Android PWA' : 'Navegador'
-          })
-        });
-        window.__pushSyncedThisLoad = true;
-        await updatePushUi();
-        await sendTest();
-      } catch (e) {
-        showToast('Error re-vinculando Push: ' + e.message);
-      }
-    }
-
-    async function enablePush() {
-      try {
-        const perm = await Notification.requestPermission();
-        if (perm !== 'granted') {
-          showToast('Permiso de notificaciones denegado.');
-          return;
-        }
-        const reg = await navigator.serviceWorker.ready;
-        const { publicKey } = await apiFetch('/api/push/public-key');
-        const sub = await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(publicKey)
-        });
-        const json = sub.toJSON();
-        await apiFetch('/api/push/subscribe', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            endpoint: json.endpoint,
-            p256dh: json.keys.p256dh,
-            auth: json.keys.auth,
-            deviceLabel: navigator.userAgent.includes('Android') ? 'Android PWA' : 'Navegador'
-          })
-        });
-        showToast('¡Notificaciones Push activadas en este celular!');
-        updatePushUi();
-      } catch (e) {
-        showToast('Error activando Push: ' + e.message);
-      }
-    }
-
-    async function disablePush() {
-      try {
-        const reg = await navigator.serviceWorker.ready;
-        const sub = await reg.pushManager.getSubscription();
-        if (sub) {
-          await apiFetch('/api/push/unsubscribe', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ endpoint: sub.endpoint })
-          });
-          await sub.unsubscribe();
-        }
-        showToast('Notificaciones Push desactivadas.');
-        updatePushUi();
-      } catch (e) {
-        showToast('Error: ' + e.message);
-      }
-    }
-
-    async function testLocalNotification() {
-      try {
-        if (!('Notification' in window) || !('serviceWorker' in navigator)) {
-          showToast('Este navegador no soporta notificaciones.');
-          return;
-        }
-        const perm = Notification.permission === 'granted'
-          ? 'granted'
-          : await Notification.requestPermission();
-        if (perm !== 'granted') {
-          showToast('Permiso de notificaciones denegado en Android/Chrome.');
-          updatePushUi();
-          return;
-        }
-        const reg = await navigator.serviceWorker.ready;
-        await reg.showNotification('Prueba local Detector IoT', {
-          body: 'Si ves esto, Android y Chrome permiten notificaciones.',
-          icon: '/icon-192.png',
-          tag: 'detector-iot-local-test',
-          renotify: true
-        });
-        showToast('Notificación local disparada. Si no la ves, revisá permisos de Android.');
-      } catch (e) {
-        showToast('Error en test local: ' + e.message);
-      }
-    }
-
-    (async function init() {
-      await loadStatus();
-      await updatePushUi();
-      if (new URLSearchParams(location.search).get('ack') === '1') {
-        await ackOutage('Link directo / Push');
-        history.replaceState(null, '', location.pathname);
-      }
-    })();
-    setInterval(loadStatus, 10000);
-  </script>
+  <script src="/mobile.js" defer></script>
 </body>
 </html>

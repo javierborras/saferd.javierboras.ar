@@ -26,6 +26,7 @@ public class DeliveryTests
                 Assert.True(request.Headers.Contains("X-Heartbeat-Key"));
                 using var payload = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(token));
                 Assert.Equal(1, payload.RootElement.GetProperty("pushSubscriptions").GetArrayLength());
+                Assert.False(payload.RootElement.TryGetProperty("apiToken", out _));
                 Heartbeat = true;
                 return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"ok\":true}") };
             }

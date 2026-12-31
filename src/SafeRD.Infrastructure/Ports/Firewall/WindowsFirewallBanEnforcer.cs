@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Net;
 using Microsoft.Extensions.Logging;
 using PortWatch.Application;
@@ -49,22 +48,5 @@ public sealed class WindowsFirewallBanEnforcer : IFirewallBanEnforcer
     private static string RuleName(string ip) => $"PortWatch_Ban_{ip.Replace(':', '_')}";
 
     private void RunNetsh(string arguments, bool ignoreErrors = false)
-    {
-        using var process = Process.Start(new ProcessStartInfo
-        {
-            FileName = "netsh",
-            Arguments = arguments,
-            UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            CreateNoWindow = true
-        }) ?? throw new InvalidOperationException("No se pudo ejecutar netsh.");
-
-        process.WaitForExit(15000);
-        if (process.ExitCode != 0 && !ignoreErrors)
-        {
-            var error = process.StandardError.ReadToEnd() + process.StandardOutput.ReadToEnd();
-            throw new InvalidOperationException($"netsh falló ({process.ExitCode}): {error}");
-        }
-    }
+        => SafeRD.ProcessExecution.Run("netsh.exe", arguments, TimeSpan.FromSeconds(15), ignoreErrors);
 }

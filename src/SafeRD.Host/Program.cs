@@ -157,6 +157,11 @@ app.UseStaticFiles(new StaticFileOptions
     OnPrepareResponse = ctx =>
     {
         var fileName = ctx.File.Name;
+        if (fileName == "mobile.html")
+        {
+            ctx.Context.Response.Headers.ContentSecurityPolicy =
+                "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
+        }
         if (fileName.Equals("sw.js", StringComparison.OrdinalIgnoreCase) ||
             fileName.Equals("mobile.html", StringComparison.OrdinalIgnoreCase) ||
             fileName.Equals("index.html", StringComparison.OrdinalIgnoreCase) ||

@@ -1,6 +1,8 @@
 ﻿using System;
 using System.IO;
 using System.Net;
+using System.Net.Http;
+using System.Security.Authentication;
 using System.Threading;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
@@ -11,8 +13,8 @@ namespace Terminals.Connections
     internal sealed class DecoPortFeed : IDisposable
     {
         private readonly Uri origin;
-        private readonly X509Certificate2 certificate;
-        private volatile HttpWebRequest pending;
+        private readonly HttpClient client;
+        private CancellationTokenSource pending;
         private volatile bool stopped;
         private readonly object sync = new object();
 
@@ -48,45 +50,41 @@ namespace Terminals.Connections
         private DecoPortFeed(Uri url, X509Certificate2 cert)
         {
             origin = url;
-            certificate = cert;
+            var handler = new HttpClientHandler
+            {
+                AllowAutoRedirect = false,
+                UseProxy = false,
+                SslProtocols = SslProtocols.Tls12,
+                ClientCertificateOptions = ClientCertificateOption.Manual
+            };
+            handler.ClientCertificates.Add(cert);
+            client = new HttpClient(handler) { MaxResponseContentBufferSize = 16 };
         }
 
         private int Fetch(int known)
         {
-            if (ServicePointManager.SecurityProtocol != 0)
-                ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;
-            var request = (HttpWebRequest)WebRequest.Create(new Uri(origin, SafeRD.PortFeed.Query(known)));
-            request.AllowAutoRedirect = false;
-            request.Proxy = null;
-            request.Timeout = known == 0 ? 6000 : SafeRD.PortFeed.WaitMilliseconds + 8000;
-            request.ReadWriteTimeout = 5000;
-            request.ClientCertificates.Add(certificate);
-            request.ConnectionGroupName = "DecoPortFeed";
-            lock (sync)
+            using (var deadline = new CancellationTokenSource(known == 0 ? 6000 : SafeRD.PortFeed.WaitMilliseconds + 8000))
             {
-                if (stopped) throw new ObjectDisposedException("DecoPortFeed");
-                pending = request;
-            }
-            try
-            {
-                using (var response = (HttpWebResponse)request.GetResponse())
-                using (var reader = new StreamReader(response.GetResponseStream()))
+                lock (sync)
                 {
-                    int port;
-                    var buffer = new char[7];
-                    int length = reader.ReadBlock(buffer, 0, buffer.Length);
-                    if (response.StatusCode != HttpStatusCode.OK || length > 5 ||
-                        !Int32.TryParse(new string(buffer, 0, length), out port) || port < 1024 || port > 65535)
-                        throw new InvalidDataException("Puerto WAN inválido.");
-                    return port;
+                    if (stopped) throw new ObjectDisposedException("DecoPortFeed");
+                    pending = deadline;
                 }
+                try
+                {
+                    using (var response = client.GetAsync(new Uri(origin, SafeRD.PortFeed.Query(known)),
+                        HttpCompletionOption.ResponseContentRead, deadline.Token).GetAwaiter().GetResult())
+                    {
+                        response.EnsureSuccessStatusCode();
+                        var value = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+                        int port;
+                        if (value.Length > 5 || !Int32.TryParse(value, out port) || port < 1024 || port > 65535)
+                            throw new InvalidDataException("Puerto WAN inválido.");
+                        return port;
+                    }
+                }
+                finally { lock (sync) { pending = null; } }
             }
-            catch (WebException e)
-            {
-                if (e.Response != null) e.Response.Close();
-                throw;
-            }
-            finally { pending = null; }
         }
 
         internal void Start(Action<int> onPort, Action onFailure)
@@ -119,7 +117,8 @@ namespace Terminals.Connections
             lock (sync)
             {
                 stopped = true;
-                if (pending != null) pending.Abort();
+                if (pending != null) pending.Cancel();
+                client.Dispose();
             }
         }
     }

@@ -20,7 +20,6 @@ public sealed class WebPushNotificationChannel : INotificationChannel
     private readonly IPushSubscriptionRepository _subscriptionRepository;
     private readonly IApiTokenProvider _apiTokenProvider;
     private readonly IOptionsMonitor<MonitorOptions> _monitorOptions;
-    private readonly IOptionsMonitor<CloudHeartbeatOptions> _cloudOptions;
     private readonly ILogger<WebPushNotificationChannel> _logger;
 
     private readonly Func<HttpClient> _createClient;
@@ -31,14 +30,12 @@ public sealed class WebPushNotificationChannel : INotificationChannel
         IPushSubscriptionRepository subscriptionRepository,
         IApiTokenProvider apiTokenProvider,
         IOptionsMonitor<MonitorOptions> monitorOptions,
-        IOptionsMonitor<CloudHeartbeatOptions> cloudOptions,
         ILogger<WebPushNotificationChannel> logger)
     {
         _vapidKeyProvider = vapidKeyProvider;
         _subscriptionRepository = subscriptionRepository;
         _apiTokenProvider = apiTokenProvider;
         _monitorOptions = monitorOptions;
-        _cloudOptions = cloudOptions;
         _logger = logger;
         _createClient = createClient;
     }
@@ -72,11 +69,6 @@ public sealed class WebPushNotificationChannel : INotificationChannel
         var homeBase = _monitorOptions.CurrentValue.PublicBaseUrl?.Trim().TrimEnd('/');
         if (isOutage && !string.IsNullOrWhiteSpace(homeBase))
             ackUrls.Add($"{homeBase}/api/outage/ack");
-        var cloudOpts = _cloudOptions.CurrentValue;
-        var cloudBase = cloudOpts.BaseUrl?.Trim().TrimEnd('/');
-        if (isOutage && cloudOpts.Enabled && !string.IsNullOrWhiteSpace(cloudBase))
-            ackUrls.Add($"{cloudBase}/api/iot/ack");
-
         var payloadJson = JsonSerializer.Serialize(new
         {
             title = message.Subject,

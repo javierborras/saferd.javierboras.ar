@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.ServiceProcess;
 
 namespace PortWatch.Setup;
@@ -76,22 +75,5 @@ internal sealed class WindowsServiceInstaller
     }
 
     private static void RunSc(string arguments)
-    {
-        using var process = Process.Start(new ProcessStartInfo
-        {
-            FileName = "sc.exe",
-            Arguments = arguments,
-            UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            CreateNoWindow = true
-        }) ?? throw new InvalidOperationException("No se pudo ejecutar sc.exe.");
-
-        process.WaitForExit();
-        if (process.ExitCode != 0)
-        {
-            var error = process.StandardError.ReadToEnd() + process.StandardOutput.ReadToEnd();
-            throw new InvalidOperationException($"sc.exe {arguments} falló ({process.ExitCode}): {error}");
-        }
-    }
+        => SafeRD.ProcessExecution.Run("sc.exe", arguments, TimeSpan.FromSeconds(30));
 }

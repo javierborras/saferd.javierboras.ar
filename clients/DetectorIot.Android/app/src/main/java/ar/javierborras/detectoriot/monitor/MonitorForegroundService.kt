@@ -216,7 +216,7 @@ class MonitorForegroundService : Service() {
                 val status = DetectorApiClient.fetchUnifiedStatus(
                     prefs.homeBaseUrl,
                     prefs.cloudBaseUrl,
-                    prefs.apiToken
+                    prefs.apiToken, prefs.cloudApiToken
                 )
                 MonitorRepository.updateStatus(status)
                 NotificationHelper.updateOngoingNotification(context, status, prefs.monitoringEnabled, prefs.wolRelayEnabled)
@@ -225,7 +225,7 @@ class MonitorForegroundService : Service() {
                     syncWolTargetPrefs(prefs, status.wolStatus.macAddress, status.wolStatus.broadcastAddress, status.wolStatus.port)
                 } else if (status.source == DataSource.HOME) {
                     runCatching {
-                        val cloudWol = DetectorApiClient.fetchCloudWolStatus(prefs.cloudBaseUrl, prefs.apiToken)
+                        val cloudWol = DetectorApiClient.fetchCloudWolStatus(prefs.cloudBaseUrl, prefs.cloudApiToken)
                         if (cloudWol != null) {
                             MonitorRepository.updateWolStatus(cloudWol)
                             syncWolTargetPrefs(prefs, cloudWol.macAddress, cloudWol.broadcastAddress, cloudWol.port)
@@ -294,7 +294,7 @@ class MonitorForegroundService : Service() {
             try {
                 val cmd = DetectorApiClient.pollWakeCommand(
                     prefs.cloudBaseUrl,
-                    prefs.apiToken,
+                    prefs.cloudApiToken,
                     relayName,
                     localIp
                 )
@@ -311,7 +311,7 @@ class MonitorForegroundService : Service() {
                     runCatching {
                         DetectorApiClient.reportWakeResult(
                             prefs.cloudBaseUrl,
-                            prefs.apiToken,
+                            prefs.cloudApiToken,
                             cmd.requestId,
                             false,
                             relayName,
@@ -335,7 +335,7 @@ class MonitorForegroundService : Service() {
                 runCatching {
                     DetectorApiClient.reportWakeResult(
                         prefs.cloudBaseUrl,
-                        prefs.apiToken,
+                        prefs.cloudApiToken,
                         cmd.requestId,
                         sendResult.succeeded,
                         relayName,

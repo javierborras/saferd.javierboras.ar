@@ -4,6 +4,7 @@ public sealed class WatchdogOptions
 {
     public const string SectionName = "Watchdog";
 
+    public string UserApiToken { get; set; } = "";
     public string SharedSecret { get; set; } = "";
     public int DeadManThresholdSeconds { get; set; } = 180;
     public int PushReminderMinutes { get; set; } = 2;

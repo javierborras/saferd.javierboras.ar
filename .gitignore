@@ -66,5 +66,6 @@
 /terminals/
 **/build/
 **/data/
+!/clients/DetectorIot.Android/app/src/main/java/ar/javierborras/detectoriot/data/
 
 *.local.json

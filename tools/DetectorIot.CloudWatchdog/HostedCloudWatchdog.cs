@@ -1,4 +1,5 @@
 using System.Reflection;
+using Microsoft.AspNetCore.DataProtection;
 using System.Security.Cryptography;
 using System.Text;
 using DetectorIot.CloudWatchdog.Configuration;
@@ -15,6 +16,7 @@ public static class HostedCloudWatchdog
         builder.Services.Configure<WatchdogOptions>(builder.Configuration.GetSection(WatchdogOptions.SectionName));
         builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection(SmtpOptions.SectionName));
 
+        builder.Services.AddDataProtection().SetApplicationName("SafeRD.CloudWatchdog");
         builder.Services.AddSingleton<WatchdogStateStore>();
         builder.Services.AddSingleton<CloudAlertSender>();
         builder.Services.AddSingleton<WatchdogEvaluator>();
@@ -74,8 +76,6 @@ public static class HostedCloudWatchdog
 
                 if (!string.IsNullOrWhiteSpace(req.PublicBaseUrl))
                     state.HomePublicBaseUrl = req.PublicBaseUrl.Trim().TrimEnd('/');
-                if (!string.IsNullOrWhiteSpace(req.ApiToken))
-                    state.SyncedApiToken = req.ApiToken.Trim();
                 if (req.Vapid is not null && !string.IsNullOrWhiteSpace(req.Vapid.PublicKey) && !string.IsNullOrWhiteSpace(req.Vapid.PrivateKey))
                     state.Vapid = req.Vapid;
                 if (req.PushSubscriptions is not null)
@@ -179,7 +179,7 @@ public static class HostedCloudWatchdog
             WatchdogStateStore store,
             CancellationToken ct) =>
         {
-            if (!await IsAuthorizedForUserApiAsync(httpReq, optsMonitor.CurrentValue, store, ct))
+            if (!IsAuthorizedForUserApi(httpReq, optsMonitor.CurrentValue))
                 return Results.Unauthorized();
 
             var now = DateTimeOffset.UtcNow;
@@ -221,7 +221,7 @@ public static class HostedCloudWatchdog
             WatchdogStateStore store,
             CancellationToken ct) =>
         {
-            if (!await IsAuthorizedForUserApiAsync(httpReq, optsMonitor.CurrentValue, store, ct))
+            if (!IsAuthorizedForUserApi(httpReq, optsMonitor.CurrentValue))
                 return Results.Unauthorized();
 
             var now = DateTimeOffset.UtcNow;
@@ -246,7 +246,7 @@ public static class HostedCloudWatchdog
             WatchdogStateStore store,
             CancellationToken ct) =>
         {
-            if (!await IsAuthorizedForUserApiAsync(httpReq, optsMonitor.CurrentValue, store, ct))
+            if (!IsAuthorizedForUserApi(httpReq, optsMonitor.CurrentValue))
                 return Results.Unauthorized();
 
             var now = DateTimeOffset.UtcNow;
@@ -318,7 +318,7 @@ public static class HostedCloudWatchdog
             WatchdogStateStore store,
             CancellationToken ct) =>
         {
-            if (!await IsAuthorizedForUserApiAsync(httpReq, optsMonitor.CurrentValue, store, ct))
+            if (!IsAuthorizedForUserApi(httpReq, optsMonitor.CurrentValue))
                 return Results.Unauthorized();
 
             var now = DateTimeOffset.UtcNow;
@@ -367,7 +367,7 @@ public static class HostedCloudWatchdog
             WatchdogStateStore store,
             CancellationToken ct) =>
         {
-            if (!await IsAuthorizedForUserApiAsync(httpReq, optsMonitor.CurrentValue, store, ct))
+            if (!IsAuthorizedForUserApi(httpReq, optsMonitor.CurrentValue))
                 return Results.Unauthorized();
 
             if (string.IsNullOrWhiteSpace(req.RequestId))
@@ -499,19 +499,15 @@ public static class HostedCloudWatchdog
             if (raw.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
                 return raw["Bearer ".Length..].Trim();
         }
-        if (req.Query.TryGetValue("token", out var q) && !string.IsNullOrWhiteSpace(q))
-            return q.ToString().Trim();
         return null;
     }
 
-    private static async Task<bool> IsAuthorizedForUserApiAsync(HttpRequest req, WatchdogOptions opts, WatchdogStateStore store, CancellationToken ct)
+    private static bool IsAuthorizedForUserApi(HttpRequest req, WatchdogOptions opts)
     {
         var token = ExtractToken(req);
-        if (string.IsNullOrWhiteSpace(token))
-            return false;
-        if (FixedEquals(opts.SharedSecret, token))
-            return true;
-        var synced = await store.ReadAsync(s => s.SyncedApiToken, ct);
-        return FixedEquals(synced, token);
+        return !string.IsNullOrWhiteSpace(token) &&
+            !string.IsNullOrWhiteSpace(opts.UserApiToken) &&
+            !FixedEquals(opts.SharedSecret, opts.UserApiToken) &&
+            FixedEquals(opts.UserApiToken, token);
     }
 }

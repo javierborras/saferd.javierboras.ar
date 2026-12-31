@@ -12,4 +12,5 @@
     <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" />
     <PackageReference Include="Lib.Net.Http.WebPush" />
   </ItemGroup>
+  <ItemGroup><Compile Include="../../contracts/ProcessExecution.cs" Link="ProcessExecution.cs" /></ItemGroup>
 </Project>

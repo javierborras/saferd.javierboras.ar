@@ -16,7 +16,6 @@ public sealed class CloudHeartbeatService : ICloudHeartbeatService
     private readonly IDeviceRepository _deviceRepository;
     private readonly ICanaryQueueSelector _queueSelector;
     private readonly IVapidKeyProvider _vapidKeyProvider;
-    private readonly IApiTokenProvider _apiTokenProvider;
     private readonly IPushSubscriptionRepository _pushSubscriptionRepository;
     private readonly ISystemClock _clock;
     private readonly IOptionsMonitor<MonitorOptions> _monitorOptions;
@@ -38,7 +37,6 @@ public sealed class CloudHeartbeatService : ICloudHeartbeatService
         IDeviceRepository deviceRepository,
         ICanaryQueueSelector queueSelector,
         IVapidKeyProvider vapidKeyProvider,
-        IApiTokenProvider apiTokenProvider,
         IPushSubscriptionRepository pushSubscriptionRepository,
         ISystemClock clock,
         IOptionsMonitor<MonitorOptions> monitorOptions,
@@ -50,7 +48,6 @@ public sealed class CloudHeartbeatService : ICloudHeartbeatService
         _deviceRepository = deviceRepository;
         _queueSelector = queueSelector;
         _vapidKeyProvider = vapidKeyProvider;
-        _apiTokenProvider = apiTokenProvider;
         _pushSubscriptionRepository = pushSubscriptionRepository;
         _clock = clock;
         _monitorOptions = monitorOptions;
@@ -107,7 +104,6 @@ public sealed class CloudHeartbeatService : ICloudHeartbeatService
             var devices = await _deviceRepository.GetAllAsync(cancellationToken);
             var queue = _queueSelector.BuildPriorityQueue(devices);
             var vapid = await _vapidKeyProvider.GetOrCreateKeysAsync(cancellationToken);
-            var apiToken = await _apiTokenProvider.GetOrCreateTokenAsync(cancellationToken);
             var subs = await _pushSubscriptionRepository.GetAllAsync(cancellationToken);
 
             var now = _clock.UtcNow;
@@ -136,7 +132,6 @@ public sealed class CloudHeartbeatService : ICloudHeartbeatService
                 lastPushAlertUtc = state.LastPushAlertUtc,
                 lastEmailAlertUtc = state.LastEmailAlertUtc,
                 publicBaseUrl = monOpts.PublicBaseUrl?.Trim().TrimEnd('/'),
-                apiToken,
                 vapid = new
                 {
                     publicKey = vapid.PublicKey,

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using System.Text.Json;
 using DetectorIot.CloudWatchdog.Configuration;
 using DetectorIot.CloudWatchdog.Models;
@@ -10,10 +11,11 @@ public sealed class WatchdogStateStore
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     private readonly SemaphoreSlim _lock = new(1, 1);
     private readonly string _filePath;
-    private WatchdogState? _state;
+    private readonly IDataProtector _protector;
 
-    public WatchdogStateStore(IWebHostEnvironment env, IOptions<WatchdogOptions> options)
+    public WatchdogStateStore(IWebHostEnvironment env, IOptions<WatchdogOptions> options, IDataProtectionProvider protection)
     {
+        _protector = protection.CreateProtector("SafeRD.WatchdogState.v1");
         var configured = options.Value.StateFilePath;
         _filePath = Path.IsPathRooted(configured)
             ? configured
@@ -52,25 +54,17 @@ public sealed class WatchdogStateStore
 
     private async Task<WatchdogState> LoadUnsafeAsync(CancellationToken ct)
     {
-        if (_state is not null)
-            return _state;
+        ct.ThrowIfCancellationRequested();
+        string stored;
+        try { stored = await File.ReadAllTextAsync(_filePath, ct); }
+        catch (FileNotFoundException) { return new WatchdogState(); }
+        catch (DirectoryNotFoundException) { return new WatchdogState(); }
 
-        try
-        {
-            if (File.Exists(_filePath))
-            {
-                await using var fs = File.OpenRead(_filePath);
-                _state = await JsonSerializer.DeserializeAsync<WatchdogState>(fs, JsonOptions, ct) ?? new WatchdogState();
-                return _state;
-            }
-        }
-        catch
-        {
-            // Fall through to clean state if corrupted
-        }
-
-        _state = new WatchdogState();
-        return _state;
+        const string prefix = "protected:v1:";
+        var json = stored.StartsWith(prefix, StringComparison.Ordinal)
+            ? _protector.Unprotect(stored[prefix.Length..]) : stored;
+        return JsonSerializer.Deserialize<WatchdogState>(json, JsonOptions)
+            ?? throw new JsonException("Estado del watchdog vacío.");
     }
 
     private async Task SaveUnsafeAsync(WatchdogState state, CancellationToken ct)
@@ -81,11 +75,14 @@ public sealed class WatchdogStateStore
             Directory.CreateDirectory(dir);
         }
 
-        var tempPath = _filePath + ".tmp";
-        await using (var fs = File.Create(tempPath))
+        var tempPath = _filePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
         {
-            await JsonSerializer.SerializeAsync(fs, state, JsonOptions, ct);
+            var json = JsonSerializer.Serialize(state, JsonOptions);
+            await File.WriteAllTextAsync(tempPath, "protected:v1:" + _protector.Protect(json), ct);
+            ct.ThrowIfCancellationRequested();
+            File.Move(tempPath, _filePath, overwrite: true);
         }
-        File.Move(tempPath, _filePath, overwrite: true);
+        finally { File.Delete(tempPath); }
     }
 }

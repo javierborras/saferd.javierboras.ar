@@ -67,6 +67,13 @@
             android:textSize="12sp" />
 
         <EditText
+            android:id="@+id/edtCloudToken"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Token del watchdog"
+            android:inputType="textPassword" />
+
+        <EditText
             android:id="@+id/edtToken"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

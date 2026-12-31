@@ -32,6 +32,7 @@ class AlertActionReceiver : BroadcastReceiver() {
                         homeUrl = prefs.homeBaseUrl,
                         cloudUrl = prefs.cloudBaseUrl,
                         token = prefs.apiToken,
+                        cloudToken = prefs.cloudApiToken,
                         source = "Notificación Android"
                     )
                 }

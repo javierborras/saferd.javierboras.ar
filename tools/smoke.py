@@ -31,6 +31,11 @@ def check(host, tmp, *, legacy=False):
             except URLError:
                 time.sleep(.1)
         assert get(ui+'/')
+        if not legacy:
+            with client.open(ui+'/mobile.html', timeout=3) as mobile:
+                assert "script-src 'self'" in mobile.headers['Content-Security-Policy']
+                assert b'/mobile.js' in mobile.read()
+            assert b'localStorage.removeItem' in get(ui+'/mobile.js')
         assert json.loads(get(ui+'/api/status'))
         public_key = json.loads(get(ui+'/api/push/public-key'))['publicKey']
         assert public_key

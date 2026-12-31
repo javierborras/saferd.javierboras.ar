@@ -81,7 +81,7 @@ public sealed class WatchdogEvaluator
                         CanAck: false,
                         Vapid: state.Vapid,
                         Subscriptions: state.PushSubscriptions.ToList(),
-                        AckToken: state.SyncedApiToken,
+                        AckToken: null,
                         HomePublicBaseUrl: state.HomePublicBaseUrl,
                         AlertSeq: 0);
                 }
@@ -107,10 +107,7 @@ public sealed class WatchdogEvaluator
 
             var seq = Math.Max(state.CloudPushAlertCount, state.CloudEmailAlertCount);
             var elapsedStr = FormatDuration(elapsed);
-            var tokenFrag = !string.IsNullOrWhiteSpace(state.SyncedApiToken)
-                ? $"#token={Uri.EscapeDataString(state.SyncedApiToken)}"
-                : "";
-            var ackLink = $"{selfBase}/iot?ack=1{tokenFrag}";
+            var ackLink = $"{selfBase}/iot?ack=1";
 
             var emailBody = $"""
                 ALERTA CLOUD (Dead-Man's Switch): SIN SEÑAL DE TU CASA
@@ -121,7 +118,7 @@ public sealed class WatchdogEvaluator
                 Último estado    : {state.HomeState} ({state.HomeHealthLabel})
                 Canarios activos : {state.HomeActiveCanaries}
 
-                Silenciar alertas (1 click):
+                Abrir el panel e ingresar el token del watchdog para silenciar alertas:
                 {ackLink}
 
                 MonsterASP continuará avisando (Push c/{opts.PushReminderMinutes}m, Email c/{opts.EmailReminderMinutes}m) hasta que confirmes "Entendido" o regrese el latido de tu PC.
@@ -130,13 +127,13 @@ public sealed class WatchdogEvaluator
             return new PendingAction(
                 Kind: newlyLost ? "OutageDetected" : "OutageReminder",
                 Title: $"[CLOUD #{seq}] Sin señal de casa ({elapsedStr})",
-                Body: dueEmail ? emailBody : $"Sin latido de casa hace {elapsedStr}. Último estado: {state.HomeState}. Tocá 'Entendido' para silenciar.",
+                Body: dueEmail ? emailBody : $"Sin latido de casa hace {elapsedStr}. Último estado: {state.HomeState}. Abrí el panel para silenciar.",
                 SendPush: duePush,
                 SendEmail: dueEmail,
-                CanAck: true,
+                CanAck: false,
                 Vapid: state.Vapid,
                 Subscriptions: state.PushSubscriptions.ToList(),
-                AckToken: state.SyncedApiToken,
+                AckToken: null,
                 HomePublicBaseUrl: state.HomePublicBaseUrl,
                 AlertSeq: seq);
         }, ct);
@@ -150,7 +147,7 @@ public sealed class WatchdogEvaluator
                 action.Vapid,
                 action.Subscriptions,
                 action.Title,
-                action.Kind == "Info" ? action.Body : $"Sin señal de casa. Tocá 'Entendido' para silenciar.",
+                action.Kind == "Info" ? action.Body : $"Sin señal de casa. Abrí el panel para silenciar.",
                 action.Kind,
                 action.CanAck,
                 action.AckToken,

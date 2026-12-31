@@ -335,7 +335,7 @@ class MainActivity : AppCompatActivity() {
                     DetectorApiClient.acknowledgeOutage(
                         prefs.homeBaseUrl,
                         prefs.cloudBaseUrl,
-                        prefs.apiToken,
+                        prefs.apiToken, prefs.cloudApiToken,
                         "App Android"
                     )
                 }
@@ -387,7 +387,7 @@ class MainActivity : AppCompatActivity() {
                     val cloudText = try {
                         val trigger = DetectorApiClient.requestRemoteWake(
                             prefs.cloudBaseUrl,
-                            prefs.apiToken,
+                            prefs.cloudApiToken,
                             mac,
                             broadcast,
                             port,
@@ -704,6 +704,7 @@ class MainActivity : AppCompatActivity() {
         val dialogBinding = DialogSettingsBinding.inflate(LayoutInflater.from(this))
         dialogBinding.edtHomeUrl.setText(prefs.homeBaseUrl)
         dialogBinding.edtCloudUrl.setText(prefs.cloudBaseUrl)
+        dialogBinding.edtCloudToken.setText(prefs.cloudApiToken)
         dialogBinding.edtToken.setText(prefs.apiToken)
         dialogBinding.edtWolMac.setText(prefs.wolTargetMac)
         dialogBinding.edtWolBroadcast.setText(prefs.wolBroadcastAddress)
@@ -731,6 +732,7 @@ class MainActivity : AppCompatActivity() {
             val typedCloud = dialogBinding.edtCloudUrl.text?.toString().orEmpty()
 
             prefs.homeBaseUrl = parsed?.homeBaseUrl ?: typedHome
+            prefs.cloudApiToken = dialogBinding.edtCloudToken.text.toString()
             prefs.cloudBaseUrl = typedCloud
             if (parsed != null) {
                 prefs.apiToken = parsed.token

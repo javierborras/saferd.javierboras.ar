@@ -22,4 +22,5 @@
     <ProjectReference Include="../../src/SafeRD.Host/SafeRD.Host.csproj" />
   </ItemGroup>
 
+  <ItemGroup><ProjectReference Include="../../tools/DetectorIot.CloudWatchdog/DetectorIot.CloudWatchdog.csproj" /></ItemGroup>
 </Project>

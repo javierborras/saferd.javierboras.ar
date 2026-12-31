@@ -43,7 +43,6 @@ public sealed record HeartbeatRequest(
     DateTimeOffset? LastPushAlertUtc,
     DateTimeOffset? LastEmailAlertUtc,
     string? PublicBaseUrl,
-    string? ApiToken,
     VapidSyncDto? Vapid,
     List<PushSubscriptionDto>? PushSubscriptions,
     WolTargetDto? WolTarget = null);
@@ -78,7 +77,6 @@ public sealed class WatchdogState
     public DateTimeOffset? HomeLastRecoveryUtc { get; set; }
     public string? HomePublicBaseUrl { get; set; }
 
-    public string? SyncedApiToken { get; set; }
     public VapidSyncDto? Vapid { get; set; }
     public List<PushSubscriptionDto> PushSubscriptions { get; set; } = [];
 
